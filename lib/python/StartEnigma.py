@@ -814,7 +814,7 @@ enigma.eProfileWrite("PowerOffTimer")
 from Components.PowerOffTimer import powerOffTimer
 
 enigma.eProfileWrite("InitOSDCalibration")
-from Screens.OSDCalibration import InitOSDCalibration
+from Screens.OSDCalibration import InitOSDCalibration, OSDCalibration
 InitOSDCalibration()
 
 enigma.eProfileWrite("InitAnimationSetup")
