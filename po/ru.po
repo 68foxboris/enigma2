@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: enigma2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-02-01 11:29+0330\n"
-"PO-Revision-Date: 2026-10-06 21:13+0300\n"
+"PO-Revision-Date: 2026-11-29 21:13+0300\n"
 "Last-Translator: foxbob <boris.fox.solovyev@gmail.com>\n"
 "Language-Team: RU locale edited by foxbob\n"
 "Language: ru\n"
@@ -2193,6 +2193,9 @@ msgstr "Настройка адаптера"
 msgid "Adapter settings"
 msgstr "Настройки адаптера"
 
+msgid "Adaptive animation profiles"
+msgstr "Адаптивные профили анимации"
+
 msgid "Adaptive date display allows recent dates to be displayed as 'Today' or 'Yesterday'.  It hides the year for recordings made this year.  It hides the day of the week for recordings made in previous years."
 msgstr "Адаптивное отображение даты позволяет отображать последние даты как «Сегодня» или «Вчера».Он скрывает год для записей сделанных в этом году.Он скрывает день недели для записей, сделанных в предыдущие годы."
 
@@ -2788,20 +2791,23 @@ msgstr "Ангола"
 msgid "Anguilla"
 msgstr "Ангилья"
 
+msgid "Animate the TV InfoBar independently of other windows. Slide moves it fully into the picture from below and out through the bottom edge when hidden."
+msgstr "Анимируйте информационную панель (InfoBar) независимо от других окон. При появлении она плавно выезжает в кадр снизу, а при скрытии — уходит обратно за нижнюю границу экрана."
+
 msgid "Animation"
 msgstr "Анимация"
 
-msgid "Animation Setup"
-msgstr "Настройки анимации"
+msgid "Animation memory limit"
+msgstr "Лимит памяти для анимации"
 
-msgid "Animation Speed"
+msgid "Animation preview"
+msgstr "Предварительный просмотр анимации"
+
+msgid "Animation speed"
 msgstr "Скорость анимации"
 
 msgid "Animation speed of help indicators"
-msgstr "Скорость анимации индикаторов справки"
-
-msgid "Animations"
-msgstr "Анимация"
+msgstr "Скорость анимации индикаторов подсказок"
 
 msgid "Anonymize client IPs"
 msgstr "Анонимизация IP-адресов клиентов"
@@ -3535,6 +3541,9 @@ msgstr "Бейсбол"
 msgid "Bashkir"
 msgstr "Башкирский"
 
+msgid "Basis animation"
+msgstr "Базовая анимация"
+
 msgid "Basic PID info"
 msgstr "Базовая информация о PID"
 
@@ -3637,6 +3646,9 @@ msgstr "Чёрный экран"
 
 msgid "Black screen till locked"
 msgstr "Чёрный экран заблокирован"
+
+msgid "Blend decoded pictures using the graphics renderer."
+msgstr "Выполняйте смешивание декодированных изображений с помощью графического визуализатора."
 
 msgid "Blindscan"
 msgstr "Слепое сканирование"
@@ -4808,9 +4820,6 @@ msgstr "Выбор букета"
 msgid "Choose how Enigma2 draws menus and skins. Select the classic framebuffer to disable GLES and its animations. The change takes effect after restarting the GUI."
 msgstr "Выберите способ, которым Enigma2 отрисовывает меню и скины. Выберите классический фреймбуфер (framebuffer), чтобы отключить GLES и связанные с ним анимации. Изменения вступят в силу после перезапуска графического интерфейса (GUI)."
 
-msgid "Classic framebuffer"
-msgstr "Классический фреймбуфер"
-
 msgid "Choose server and press ok"
 msgstr "Выберите сервер и нажмите ок"
 
@@ -4915,6 +4924,15 @@ msgstr "Город"
 
 msgid "City: "
 msgstr "Город: "
+
+msgid "Classic animation"
+msgstr "Классическая анимация"
+
+msgid "Classic animation style"
+msgstr "Классический стиль анимации"
+
+msgid "Classic framebuffer"
+msgstr "Классический фреймбуфер"
 
 msgid "Clean (Just flash and start clean)"
 msgstr "Очистить (просто прошить и начать чистить)"
@@ -6140,6 +6158,9 @@ msgstr "Таймеры Cron"
 msgid "Cronie is being installed. Time settings are being established. Save your settings with GREEN button after a few seconds."
 msgstr "Cronie устанавливается. Устанавливаются настройки времени. Сохраните настройки ЗЕЛЕНОЙ кнопкой через несколько секунд."
 
+msgid "Crossfade labels, picons and images. Rapid updates and scrolling text remain immediate."
+msgstr "Плавная смена для надписей, пиконов и изображений. Быстрое обновление данных и прокрутка текста по-прежнему отображаются мгновенно."
+
 msgid "Cuba"
 msgstr "Куба"
 
@@ -7163,6 +7184,12 @@ msgstr "Порт DiSEqC для вертикали"
 msgid "DiSEqC-tester settings"
 msgstr "Настройки DiSEqC-тестера"
 
+msgid "Dialog and message animation"
+msgstr "Анимация диалогов и сообщений"
+
+msgid "Dialog pop"
+msgstr "Всплывающее диалоговое окно"
+
 msgid "Did you see all eight arrow heads?"
 msgstr "Вы видели все восемь наконечников стрелок?"
 
@@ -7859,6 +7886,9 @@ msgstr "Отбросить ненастроенные спутники"
 
 msgid "Duration:"
 msgstr "Продолжительность:"
+
+msgid "Duration for the explicit toast notification profile."
+msgstr "Длительность для профиля явного всплывающего уведомления."
 
 msgid "Dutch"
 msgstr "Нидерландский"
@@ -9233,11 +9263,17 @@ msgstr ""
 "\n"
 "Действительно выполнить сброс на заводские установки?"
 
-msgid "Fade the InfoBar on hide."
-msgstr "Затухание инфопанели при исчезании."
+msgid "Fade changed widget content"
+msgstr "Плавное изменение содержимого виджета"
 
-msgid "Fade the infobar when hiding"
-msgstr "Затухание инфопанели при исчезании"
+msgid "Fade display widgets"
+msgstr "Виджеты с эффектом затухания"
+
+msgid "Fade in / fade out"
+msgstr "Появление / исчезновение"
+
+msgid "Fade the InfoBar on hide."
+msgstr "При скрытии InfoBar плавно исчезает."
 
 msgid "Fahrenheit"
 msgstr "Фаренгейт"
@@ -10076,6 +10112,12 @@ msgstr "Зеленая долгая"
 
 msgid "Grenada"
 msgstr "Гренада"
+
+msgid "Grow drop"
+msgstr "Рост капли"
+
+msgid "Grow from left"
+msgstr "Расти слева"
 
 msgid "Guadeloupe"
 msgstr "Гваделупа"
@@ -12080,6 +12122,9 @@ msgstr "Мб/сек"
 msgid "Media Files And Navigation"
 msgstr "Медиафайлы и навигация"
 
+msgid "Media InfoBar animation"
+msgstr "Анимация информационной панели"
+
 msgid "Media playback Remaining/Elapsed as"
 msgstr "При воспроизведении оставшееся/истекшее время как"
 
@@ -12242,6 +12287,9 @@ msgstr "Модель:\t%s %s\n"
 msgid "Model: "
 msgstr "Модель: "
 
+msgid "Modern adaptive"
+msgstr "Современный адаптивный"
+
 msgid "Modes"
 msgstr "Режимы"
 
@@ -12370,6 +12418,9 @@ msgstr "Переместите элемент вниз"
 
 msgid "Move item up"
 msgstr "Переместите элемент вверх"
+
+msgid "Move only the list focus bar smoothly to its new position using e2egl."
+msgstr "Перемещайте индикатор фокуса в списке плавно — только его, — в новую позицию, используя e2egl."
 
 msgid "Move to the Adapter list"
 msgstr "Перейти к списку адаптеров"
@@ -14255,6 +14306,12 @@ msgstr "Действия «картинка в картинке»"
 msgid "Picture in Picture Settings"
 msgstr "Настройки «картинка в картинке»"
 
+msgid "Picture crossfade duration (ms)"
+msgstr "Длительность перекрестного перехода между изображениями (мс)"
+
+msgid "Picture player crossfade"
+msgstr "Плавный переход между изображениями" 
+
 msgid "Pillarbox"
 msgstr "Чёрные полосы слева и справа"
 
@@ -14715,6 +14772,9 @@ msgstr "Польский"
 
 msgid "Popup"
 msgstr "Всплывающее окно"
+
+msgid "Popup and panel animation"
+msgstr "Анимация всплывающих окон и панелей"
 
 msgid "Port"
 msgstr "Порт"
@@ -17095,6 +17155,9 @@ msgstr "Выбор место хранения для файла лога"
 msgid "Select exported directories"
 msgstr "Выберите экспортированные каталоги"
 
+msgid "Select fade or slide from below for movie playback and the media player InfoBar."
+msgstr "Выберите затухание или сдвиг — эти параметры применяются при воспроизведении видео и отображении информационной панели."
+
 msgid "Select files for backup."
 msgstr "Выбор файлов для бэкапа."
 
@@ -17235,6 +17298,21 @@ msgstr "Выберите задержку, которая будет испол�
 
 msgid "Select the character or action under the keyboard cursor"
 msgstr "Выберите символ или действие под курсором виртуальной клавиатуры"
+
+msgid "Select the animation profile used for popup and side panel windows when adaptive profiles are enabled."
+msgstr "Выберите профиль анимации, используемый для всплывающих окон и боковых панелей, когда включены адаптивные профили."
+
+msgid "Select the animation profile used for smaller dialog and message windows when adaptive profiles are enabled."
+msgstr "Выберите профиль анимации, который будет использоваться для небольших диалоговых окон и окон сообщений при включенных адаптивных профилях."
+
+msgid "Select the classic e2egl OSD window animation style."
+msgstr "Выберите классический стиль анимации окна экранного меню (OSD) — e2egl."
+
+msgid "Select the default e2egl OSD window animation."
+msgstr "Выберите анимацию окна OSD по умолчанию (e2egl)."
+
+msgid "Select the e2egl animation profile used for small top or bottom notification windows. On e2egl the legacy Toast alpha fade is disabled so GLES handles fade in and fade out."
+msgstr "Выберите профиль анимации e2egl, используемый для небольших уведомлений, отображаемых в верхней или нижней части экрана. В e2egl традиционный механизм плавного изменения прозрачности (alpha fade), применявшийся для всплывающих уведомлений (Toast), отключен — теперь за появление и исчезновение элементов отвечает GLES."
 
 msgid "Select the display design for menus."
 msgstr "Выберите дизайн для меню."
@@ -17377,12 +17455,17 @@ msgstr "Выберите порядок сортировки пунктов ме
 msgid "Select the sort order of the menu entries. User defined also allows the menu entries to be hidden."
 msgstr "Выберите порядок сортировки пунктов меню. Определяемый пользователем также позволяет скрывать пункты меню."
 
+msgid "Select the speed of OSD window animations. Lower values are faster."
+msgstr "Выберите скорость анимации окон OSD. Меньшие значения соответствуют более высокой скорости."
+
+msgid "Select the speed of e2egl toast fade in and fade out. Lower values are faster; the Toast timeout still controls how long the text stays readable."
+msgstr "Выберите скорость появления и исчезновения уведомления e2egl. Меньшие значения соответствуют более высокой скорости; при этом длительность отображения текста по-прежнему определяется параметром тайм-аута уведомления."
+
 msgid "Select the style for displaying dates."
 msgstr "Выберите стиль отображения дат."
 
 msgid "Select the suffix character to be appended to the date string. This is used for some locales."
 msgstr "Выберите суффикс, который будет добавлен к строке даты. Это используется для некоторых локалей."
-
 
 msgid "Select the DNS server(s) that will be used to lookup hostnames to resolve IP addresses."
 msgstr "Выберите DNS-сервер(ы), которые будут использоваться для поиска имен хостов с целью разрешения IP-адресов."
@@ -18318,6 +18401,9 @@ msgstr "Выключение OSCam"
 msgid "Share folder"
 msgstr "Обзор общей папки"
 
+msgid "Shared limit for old and new widget content, including estimated texture storage. Changes appear immediately when the limit would be exceeded."
+msgstr "Общий лимит для содержимого старых и новых виджетов, включая оценочный объем памяти, занимаемой текстурами. Изменения вступают в силу незамедлительно, если лимит оказывается превышен."
+
 msgid "Shares"
 msgstr "Общие папки"
 
@@ -19055,6 +19141,9 @@ msgstr "Выключение из режима ожидания"
 msgid "Side by side"
 msgstr "Одновременно"
 
+msgid "Side sheet"
+msgstr "Боковой лист"
+
 msgid "Sierra Leone"
 msgstr "Сьерра-Леоне"
 
@@ -19277,25 +19366,43 @@ msgid "Sleeping"
 msgstr "Спящий"
 
 msgid "Slide drop"
-msgstr "Скольжение вниз"
+msgstr "Резкий спуск"
+
+msgid "Slide from bottom with fade"
+msgstr "Выезд снизу с постепенным появлением"
 
 msgid "Slide from left"
-msgstr "Выдвигать слева"
+msgstr "Сдвиг слева"
+
+msgid "Slide in from bottom / out to bottom"
+msgstr "Появление снизу / уход вниз"
 
 msgid "Slide left to right"
-msgstr "Скольжение слева направо"
+msgstr "Проведите слева направо"
 
 msgid "Slide picture in loop"
-msgstr "Циклический показ слайдов"
+msgstr "Зацикленный показ изображений"
 
 msgid "Slide right to left"
-msgstr "Слайд слева направо"
+msgstr "Пролистнуть справа налево"
+
+msgid "Slide show delay"
+msgstr "Задержка слайд-шоу"
 
 msgid "Slide show interval (sec.)"
-msgstr "Интервал слайдшоу (сек.)"
+msgstr "Интервал слайд-шоу (сек.)"
+
+msgid "Slide show loop"
+msgstr ""
 
 msgid "Slide top to bottom"
-msgstr "Скольжение сверху вниз"
+msgstr "Зацикленный показ слайдов"
+
+msgid "Slide wizard steps in their navigation direction after the previous step has finished hiding."
+msgstr "Шаги мастера (wizard) сменяют друг друга в направлении навигации — после того, как предыдущий шаг полностью скрылся."
+
+msgid "Slideshow / station logo"
+msgstr "Слайд-шоу / логотип станции"
 
 #, python-format
 msgid "Slot %d"
@@ -19380,6 +19487,9 @@ msgstr "Пин-код карты"
 
 msgid "Smooth"
 msgstr "Плавность"
+
+msgid "Smooth list selection"
+msgstr "Плавный выбор из списка"
 
 msgid "SoC family"
 msgstr "Семейство SoC"
@@ -20429,6 +20539,9 @@ msgstr "Отчет о физическом адресе ТВ-устройств�
 
 msgid "TV input and receiver wakeup"
 msgstr "Включение ТВ-входа и ресивера"
+
+msgid "TV InfoBar animation"
+msgstr "Анимация информационной панели на ТВ"
 
 msgid "TXT PID"
 msgstr "TXT PID"
@@ -21503,6 +21616,18 @@ msgstr "Для восстановления образа используйте 
 msgid "To subtitle selection"
 msgstr "К выбору субтитров"
 
+msgid "Toast animation speed"
+msgstr "Скорость анимации всплывающего уведомления"
+
+msgid "Toast fade duration (ms)"
+msgstr "Длительность исчезновения всплывающего уведомления (мс)"
+
+msgid "Toast notification animation"
+msgstr "Анимация всплывающего уведомления"
+
+msgid "Toast slide"
+msgstr "Слайд всплывающего уведомления"
+
 msgid "Today"
 msgstr "Сегодня"
 
@@ -22348,6 +22473,9 @@ msgstr "Использовать как PiP при возможности"
 
 msgid "Use circular LNB"
 msgstr "Использовать круговой LNB"
+
+msgid "Use dedicated e2egl profiles for dialogs, popup panels and toast style notification windows."
+msgstr "Используйте специализированные профили e2egl для диалоговых окон, всплывающих панелей и уведомлений в стиле «toast»."
 
 msgid "Use description lines"
 msgstr "Используйте строки описания"
@@ -23591,6 +23719,12 @@ msgstr "Широкий"
 msgid "Width / Height"
 msgstr "Ширина / Высота"
 
+msgid "Widget fade duration (ms)"
+msgstr "Длительность затухания виджета (мс)"
+
+msgid "Window animation"
+msgstr "Анимация окон"
+
 msgid "Winter sport"
 msgstr "Зимний спорт"
 
@@ -23639,8 +23773,14 @@ msgstr "Без сообщения"
 msgid "Wizard setup"
 msgstr "Настройки мастера"
 
+msgid "Wizard Actions"
+msgstr "Действия мастера"
+
+msgid "Wizard step transitions"
+msgstr "Переходы между шагами мастера"
+
 msgid "Wizard to arrange the overscan"
-msgstr "Мастер организации переразвертки"
+msgstr "Мастер настройки пересканирования"
 
 msgid "WoW only"
 msgstr "Только WoW"
@@ -24203,6 +24343,9 @@ msgstr "Выключение масштабирования"
 
 msgid "Zoom Off..."
 msgstr "Увеличение выкл..."
+
+msgid "Zoom and fade"
+msgstr "Масштабирование и постепенное исчезновение"
 
 msgid "Zoom from left"
 msgstr "Масштабировать слева"
