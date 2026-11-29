@@ -123,11 +123,11 @@ def _schedule_reapplies(delays=(0.5, 1.5, 3.0)):
             print("[%s] scheduling reapply at %.1fs failed: %s" % (MODULE_NAME, d, e))
 
 
-def startup(reason, **kwargs):
+def autostart(reason, **kwargs):
     # Apply immediately, and schedule several reapplies in case something else overwrites settings later.
     setConfiguredPosition()
     _schedule_reapplies()
 
 
 def Plugins(**kwargs):
-    return [PluginDescriptor(name="OSD Calibration startup", where=PluginDescriptor.WHERE_SESSIONSTART, fnc=startup)]
+    return [PluginDescriptor(name="OSD Calibration startup", where=PluginDescriptor.WHERE_SESSIONSTART, fnc=autostart)]
