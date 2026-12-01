@@ -818,7 +818,7 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 				self.list.append((_("Hierarchy info"), self.scan_ter.hierarchy))
 				if self.scan_ter.system.value == eDVBFrontendParametersTerrestrial.System_DVB_T2:
 					self.list.append((_('PLP ID'), self.scan_ter.plp_id))
-			elif self.scan_typeterrestrial.value == "predefined_transponder":
+			elif self.scan_typeterrestrial.value in ("predefined_transponder", "multi_transponder"):
 				if nim.canBeCompatible("DVB-T2"):
 					self.systemEntry = (_('System'), self.scan_ter.system)
 					self.list.append(self.systemEntry)
@@ -827,8 +827,12 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 				self.TerrestrialRegion = nim.config.terrestrial
 				self.TerrestrialRegionEntry = (_('Region'), self.TerrestrialRegion)
 				self.list.append(self.TerrestrialRegionEntry)
-				self.predefinedTerrTranspondersList()
-				self.list.append((_('Transponder'), self.TerrestrialTransponders, _("Select which transponder to scan.")))
+				if self.scan_typeterrestrial.value == "predefined_transponder":
+					self.predefinedTerrTranspondersList()
+					self.list.append((_('Transponder'), self.TerrestrialTransponders, _("Select which transponder to scan.")))
+					self.TerrestrialTransponders.value = self.TerrestrialTransponders.value
+				else:
+					self.multiTerrTranspondersList()
 			elif self.scan_typeterrestrial.value == "complete":
 				self.TerrestrialRegion = nim.config.terrestrial
 				if nimmanager.getNimName(nim.slot).startswith("Sundtek"):
