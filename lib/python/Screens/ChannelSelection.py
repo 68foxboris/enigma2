@@ -1763,7 +1763,7 @@ class ChannelSelectionBase(Screen):
 		self.movemode = False
 		self.showSatDetails = False
 
-		self["channelSelectBaseActions"] = HelpableNumberActionMap(self, ["ColorActions", "NumberActions", "InputAsciiActions"],
+		self["channelSelectBaseActions"] = HelpableNumberActionMap(self, ["ColorActions", "NumberActions", "InputAsciiActions", "ChannelSelectBaseActions"],
 			{
 				"red": (self.showAllServices, _("Show all available services")),
 				"green": (boundFunction(self.showSatellites, changeMode=True), _("Show list of transponders")),
