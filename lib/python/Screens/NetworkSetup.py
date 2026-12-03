@@ -102,7 +102,6 @@ class NetworkOverview(Screen):
 					<text index="Speed" position="940,0" size="140,50" font="0" foregroundColor="gray" padding="5,0" verticalAlignment="center" />
 				</rowtemplate>
 				<rowtemplate>
-					<text index="AdapterGlyph" position="0,6" size="48,38" font="1" horizontalAlignment="center" padding="5,0" verticalAlignment="center" />
 					<text index="AdapterName" position="60,0" size="170,28" font="2" padding="5,0" verticalAlignment="center" />
 					<text index="AdapterType" position="60,28" size="170,22" font="3" padding="5,0" verticalAlignment="center" />
 					<text index="InternetGlyph" position="230,0" size="40,50" font="4" horizontalAlignment="center" padding="5,0" verticalAlignment="center" />
@@ -115,7 +114,7 @@ class NetworkOverview(Screen):
 				</rowtemplate>
 			</template>
 		</widget>
-		<widget source="savedLabel" render="Label" position="10,270" size="e-20,25" foregroundColor="gray" padding="10,0" verticalAlignment="center" widgetBorderColor="gray" widgetBorderWidth="1">
+		<widget source="savedLabel" render="Label" position="10,270" size="e-20,25" foregroundColor="#005a5a5a" padding="10,0" verticalAlignment="center" widgetBorderColor="#005a5a5a" widgetBorderWidth="1">
 			<convert type="ConditionalShowHide" />
 		</widget>
 		<widget source="savedList" render="Listbox" position="10,305" size="e-20,175">
@@ -370,7 +369,7 @@ class NetworkOverview(Screen):
 				ip4Str(netInfo.gateway) or "-",                                   # Gateway.
 				speed,                                                            # Speed.
 				inetGlyph,                                                        # InternetGlyph.
-				adapter.connectionText,                                        # ConnectionText.
+				adapter.connectionText,                                           # ConnectionText.
 				adapter,                                                          # -> indexAdapter.
 			)
 
@@ -796,6 +795,7 @@ class NetworkAdapterSetup(Setup):
 		self.adapter = adapter
 		self.connection = networkManager.getBaseConnection(adapter.name)
 		self.buildConfigObjects()
+		self.hasWakeOnLan = adapter.name == "eth0" and BoxInfo.getItem("wol") and BoxInfo.getItem("WakeOnLAN")
 		Setup.__init__(self, session=session, setup="NetworkAdapter")
 		self.savePending = False
 		self.setTitle(_("Network Adapter '%s' Settings") % adapter.name)
@@ -901,6 +901,8 @@ class NetworkAdapterSetup(Setup):
 			change |= CHANGE_GENERAL
 		if adapter.adapterEnabled != wasEnabled:
 			change |= CHANGE_ADAPTER_ENABLED if adapter.adapterEnabled else CHANGE_ADAPTER_DISABLED
+		if self.hasWakeOnLan:
+			config.network.wol.save()
 		applyAdapterChange(adapter.name, change, saveCallback)
 
 
@@ -1082,7 +1084,7 @@ class NetworkWiFiScan(Screen):
 				</mode>
 			</template>
 		</widget>
-		<widget name="description" position="10,e-85" size="e-20,25" padding="5,0" verticalAlignment="center" widgetBorderColor="gray" widgetBorderWidth="1" />
+		<widget name="description" position="10,e-85" size="e-20,25" padding="5,0" verticalAlignment="center" widgetBorderColor="#005a5a5a" widgetBorderWidth="1" />
 		<widget source="key_red" render="Label" position="10,e-50" size="180,40" backgroundColor="key_red" font="Regular;20" foregroundColor="key_text" horizontalAlignment="center" wrap="off" verticalAlignment="center">
 			<convert type="ConditionalShowHide" />
 		</widget>
