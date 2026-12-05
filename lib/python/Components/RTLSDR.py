@@ -166,14 +166,13 @@ def _orbitalPositionName(position):
 def getDABSatelliteDefinitions(availableOnly=False):
 	"""Return DAB satellite positions which have at least one enabled feed.
 
-	Availability is derived from the configured Enigma2 tuner topology.  This
-	also covers USALS/positioner tuners because NimManager expands their
-	configured satellite list before getNimListForSat() is queried.
+	Availability is derived from the configured Enigma2 tuner topology. This
+	also covers USALS/positioner tuners through NimManager's satellite lists.
 	"""
 	root = _dabXMLRoot()
 	if root is None:
 		return ()
-	from Components.NimManager import nimmanager
+	from Components.NimManager import nimmanager  # Tuner configuration must be initialized first.
 	positions = {}
 	for satellite in root.findall("satellite"):
 		try:
@@ -206,11 +205,20 @@ def getDABSatelliteDefinitions(availableOnly=False):
 		name = (feed.get("satellite") or "").strip()
 		if name and name not in entry["names"]:
 			entry["names"].append(name)
+	# Build one snapshot per query; tuner changes are visible on the next query.
+	availablePositions = set()
+	motorizedPositions = set()
+	if positions:
+		for nim in nimmanager.nim_slots:
+			if nim.canBeCompatible("DVB-S") and not nim.isFBCLink():
+				satellitePositions = {x[0] for x in nimmanager.getSatListForNim(nim.slot)}
+				availablePositions.update(satellitePositions)
+				if satellitePositions.intersection(positions):
+					motorizedPositions.update(x[0] for x in nimmanager.getRotorSatListForNim(nim.slot) if x[0] in satellitePositions)
 	definitions = []
 	for entry in positions.values():
-		nimSlots = nimmanager.getNimListForSat(entry["position"])
-		entry["available"] = bool(nimSlots)
-		entry["motorized"] = any(entry["position"] in (satellite[0] for satellite in nimmanager.getRotorSatListForNim(slot)) for slot in nimSlots)
+		entry["available"] = entry["position"] in availablePositions
+		entry["motorized"] = entry["position"] in motorizedPositions
 		if availableOnly and not entry["available"]:
 			continue
 		positionName = _orbitalPositionName(entry["position"])
@@ -353,7 +361,12 @@ def enumerateRTLSDRSysfsDevices():
 
 
 def hasRTLSDRUSBHardware():
-	return any((device.get("vendorId"), device.get("productId")) in RTLSDR_USB_DEVICES for device in usbDevices())
+	# Presence detection needs only IDs. Reading USB product strings can block the GUI.
+	for path in glob("/sys/bus/usb/devices/*"):
+		vendor = _read(join(path, "idVendor")).lower()
+		if vendor and (vendor, _read(join(path, "idProduct")).lower()) in RTLSDR_USB_DEVICES:
+			return True
+	return False
 
 
 def isRTLSDRDVBKernelDriverBlacklisted():
@@ -581,25 +594,25 @@ def cacheRTLSDRTuner(device, tuner):
 	return changed
 
 
-def isRTLSDREnabled():
-	return config.dab.rtlsdr.enabled.value and hasRTLSDRDevice()
+def isRTLSDREnabled(hasUSB=None):
+	return config.dab.rtlsdr.enabled.value and (hasRTLSDRDevice() if hasUSB is None else hasUSB)
 
 
 def hasRTLSDRBackend():
 	return exists("/usr/bin/dab-rtlsdr-welle-e2")
 
 
-def canScanRTLSDR():
-	return isRTLSDREnabled() and hasRTLSDRBackend()
+def canScanRTLSDR(hasUSB=None):
+	return isRTLSDREnabled(hasUSB) and hasRTLSDRBackend()
 
 
-def updateDABBoxInfo(configElement=None):
-	hasUSB = hasRTLSDRUSBHardware()
+def updateDABBoxInfo(configElement=None, refreshUSB=True):
+	hasUSB = hasRTLSDRUSBHardware() if refreshUSB else BoxInfo.getItem("HasRTLSDR", False)
 	satellites = getDABSatelliteDefinitions(availableOnly=True)
 	ensureDABSatelliteConfig(satellites)
 	BoxInfo.setMutableItem("HasRTLSDR", hasUSB)
 	BoxInfo.setMutableItem("HasDABSettings", hasUSB or bool(satellites))
-	BoxInfo.setMutableItem("CanScanDAB", canScanRTLSDR() or canScanSatelliteDAB(satellites))
+	BoxInfo.setMutableItem("CanScanDAB", canScanRTLSDR(hasUSB) or canScanSatelliteDAB(satellites))
 
 
 class DABUSBInstaller:
@@ -613,7 +626,7 @@ class DABUSBInstaller:
 
 	def requestInstall(self):
 		updateDABBoxInfo()
-		if self.running or self.hasRTLSDRRuntime() or not hasRTLSDRUSBHardware() or self.session is None:
+		if self.running or self.hasRTLSDRRuntime() or not BoxInfo.getItem("HasRTLSDR") or self.session is None:
 			return
 		self.running = True
 		self.opkg = OpkgComponent()
