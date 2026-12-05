@@ -443,13 +443,16 @@ class WizardLanguage(Wizard, ShowRemoteControl):
 			rate = "multi"
 		else:
 			rate = self.getVideoRate()
-		avSwitch.setMode(port="HDMI", mode=self.mode, rate=rate)
+		if rate is not None:
+			avSwitch.setMode(port="HDMI", mode=self.mode, rate=rate)
+
 	def getVideoRate(self):
 		def sortKey(name):
 			return {
 				"multi": 1,
 				"auto": 2
 			}.get(name[0], 3)
+
 		rates = []
 		for modes in avSwitch.getModeList("HDMI"):
 			if modes[0] == self.mode:
@@ -458,7 +461,8 @@ class WizardLanguage(Wizard, ShowRemoteControl):
 						continue
 					rates.append((rate, rate))
 		rates.sort(key=sortKey)
-		return rates[0][0]
+		return rates[0][0] if rates else None
+
 	def resolutionTimeout(self):
 		if self.mode == "720p":
 			self.mode = "576i"
@@ -466,6 +470,7 @@ class WizardLanguage(Wizard, ShowRemoteControl):
 			self.mode = "480i"
 			self.resolutionTimer.stop()
 		self.setMode()
+
 	def saveWizardChanges(self):
 		self.resolutionTimer.stop()
 		config.misc.wizardLanguageEnabled.value = 0
