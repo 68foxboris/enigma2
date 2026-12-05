@@ -2,12 +2,14 @@
 from os import listdir
 from os.path import exists, getsize, isdir, join
 from re import sub
-from enigma import ePixmap, ePicLoad
+
+from enigma import ePicLoad, ePixmap
+
+from ServiceReference import ServiceReference
 from Components.config import config
 from Components.Harddisk import harddiskmanager
-from Components.Renderer.Renderer import Renderer
 from Components.SystemInfo import BoxInfo
-from ServiceReference import ServiceReference
+from Components.Renderer.Renderer import Renderer
 from Tools.Alternatives import GetWithAlternative
 from Tools.Directories import SCOPE_SKINS, SCOPE_GUISKIN, resolveFilename, sanitizeFilename
 
@@ -22,11 +24,13 @@ def resetLcdPiconPath():
 
 
 def getPiconPath():
-	if config.picon.mode.value:
+	try:
+		if not config.picon.mode.value:
+			return None
 		path = getattr(config.picon, f"set{config.picon.display.value}").path.value
-		if isdir(path):
-			return path
-	return None
+	except AttributeError:
+		return None
+	return path if isdir(path) else None
 
 
 def initLcdPiconPaths():
