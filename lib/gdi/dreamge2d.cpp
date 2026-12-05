@@ -1,6 +1,9 @@
 #include <lib/gdi/dreamge2d.h>
 
-#ifdef DREAMNEXTGEN
+#if defined(DREAMNEXTGEN) || defined(HAVE_AMLOGIC_FBDEV)
+#ifdef HAVE_AMLOGIC_FBDEV
+#include <lib/gdi/fb.h>
+#endif
 
 #include <lib/base/eerror.h>
 #include <lib/gdi/erect.h>
@@ -305,8 +308,6 @@ namespace
 		int height;
 		int stride;
 		int size;
-		unsigned int flags;
-		unsigned int heapMask;
 		unsigned long phys;
 		size_t phys_size;
 		void *data;
@@ -683,6 +684,15 @@ namespace
 		return ioctl(ion_fd, cmd, &data) == 0;
 	}
 
+	bool ge2dSyncFD(int fd, unsigned long cmd)
+	{
+		int ge2d_fd = getGE2DFd();
+		if (ge2d_fd < 0 || fd < 0)
+			return false;
+		int sync_fd = fd;
+		return ioctl(ge2d_fd, cmd, &sync_fd) == 0;
+	}
+
 	std::map<const gUnmanagedSurface *, DreamGE2DBuffer>::iterator findBuffer(const gUnmanagedSurface *surface)
 	{
 		return s_buffers.find(surface);
@@ -925,6 +935,23 @@ namespace
 			return target.phys != 0;
 		}
 
+#ifdef HAVE_AMLOGIC_FBDEV
+		// Pixmap allocations follow the scanout pages in the same fbdev mapping.
+		// Accept only matching virtual and physical offsets inside that allocation.
+		fbClass *fb = fbClass::getInstance();
+		if (!s_fb.valid || !fb || !surface->data || surface->stride / 4 < surface->x)
+			return false;
+		const uintptr_t address = reinterpret_cast<uintptr_t>(surface->data);
+		const uintptr_t base = reinterpret_cast<uintptr_t>(s_fb.base_data);
+		if (address < base || address - base < s_fb.bytes)
+			return false;
+		const size_t offset = address - base;
+		const size_t capacity = fb->Available();
+		if (offset >= capacity || static_cast<size_t>(surface->y) > (capacity - offset) / surface->stride ||
+			static_cast<uint32_t>(surface->data_phys) != s_fb.base_phys + offset)
+			return false;
+		target.framebuffer = true;
+#else
 		if (!s_raw_phys_accel_enabled)
 		{
 			if (!s_raw_phys_warning_logged)
@@ -935,42 +962,42 @@ namespace
 			return false;
 		}
 
+		target.framebuffer = false;
+#endif
 		target.width = surface->x;
 		target.height = surface->y;
 		target.stride = surface->stride;
 		target.phys = (unsigned long)(uint32_t)surface->data_phys;
 		target.fd = -1;
 		target.managed = false;
-		target.framebuffer = false;
 		target.data = surface->data;
 		return target.phys != 0;
 	}
 
-	bool syncTargetDevice(const DreamGE2DTarget &target)
+	void syncTargetDevice(const DreamGE2DTarget &target)
 	{
 		if (target.fd >= 0)
 		{
-			// These are ION exports, not GE2D-owned dma_buf private structures.
-			return ionSyncFD(target.fd, DREAM_ION_IOC_SYNC);
+			ionSyncFD(target.fd, DREAM_ION_IOC_SYNC);
+			ge2dSyncFD(target.fd, DREAM_GE2D_SYNC_DEVICE);
 		}
 		else if (target.framebuffer)
 		{
 			msyncFramebufferTarget(target, MS_SYNC);
 		}
-		return true;
 	}
 
-	bool syncTargetCPU(const DreamGE2DTarget &target)
+	void syncTargetCPU(const DreamGE2DTarget &target)
 	{
 		if (target.fd >= 0)
 		{
-			return ionSyncFD(target.fd, DREAM_ION_IOC_INVALID_CACHE);
+			ge2dSyncFD(target.fd, DREAM_GE2D_SYNC_CPU);
+			ionSyncFD(target.fd, DREAM_ION_IOC_INVALID_CACHE);
 		}
 		else if (target.framebuffer)
 		{
 			msyncFramebufferTarget(target, MS_INVALIDATE);
 		}
-		return true;
 	}
 
 	void freeBuffer(std::map<const gUnmanagedSurface *, DreamGE2DBuffer>::iterator it, bool preserve_cpu_data)
@@ -1394,8 +1421,6 @@ bool dreamGE2DAllocSurface(gUnmanagedSurface *surface, int stride, int size)
 	alloc.align = s_ion_align;
 	alloc.heap_id_mask = s_ion_heap_mask;
 	alloc.flags = s_ion_flags;
-	buffer.flags = alloc.flags;
-	buffer.heapMask = alloc.heap_id_mask;
 
 	if (ioctl(ion_fd, DREAM_ION_IOC_ALLOC, &alloc) < 0)
 	{
@@ -1525,59 +1550,6 @@ bool dreamGE2DIsManagedSurface(const gUnmanagedSurface *surface)
 	return findBuffer(surface) != s_buffers.end();
 }
 
-bool dreamGE2DGetDmabuf(const gUnmanagedSurface *surface, int *fd, int *width, int *height, int *stride, int *offset)
-{
-	std::map<const gUnmanagedSurface *, DreamGE2DBuffer>::iterator it = findBuffer(surface);
-	if (it == s_buffers.end())
-		return false;
-
-	DreamGE2DBuffer &buffer = it->second;
-	if (buffer.fd < 0)
-		return false;
-
-	if (!ionSyncFD(buffer.fd, DREAM_ION_IOC_SYNC))
-		return false;
-	if (fd)
-		*fd = buffer.fd;
-	if (width)
-		*width = buffer.width;
-	if (height)
-		*height = buffer.height;
-	if (stride)
-		*stride = buffer.stride;
-	if (offset)
-		*offset = 0;
-	return true;
-}
-
-bool dreamGE2DExportSurface(const gUnmanagedSurface *surface, DreamDmaBuffer &output)
-{
-	auto it = findBuffer(surface);
-	if (it == s_buffers.end())
-		return false;
-	const DreamGE2DBuffer &buffer = it->second;
-	if (buffer.fd < 0 || buffer.width <= 0 || buffer.height <= 0 || buffer.stride <= 0 ||
-		buffer.width > buffer.stride / 4 || buffer.size <= 0 ||
-		static_cast<unsigned long long>(buffer.stride) * buffer.height > static_cast<unsigned int>(buffer.size))
-		return false;
-	int retainedFD = fcntl(buffer.fd, F_DUPFD_CLOEXEC, 0);
-	if (retainedFD < 0)
-		return false;
-	output.fd = retainedFD;
-	output.width = buffer.width;
-	output.height = buffer.height;
-	output.stride = buffer.stride;
-	output.length = buffer.size;
-	output.flags = buffer.flags;
-	output.heapMask = buffer.heapMask;
-	return true;
-}
-
-bool dreamGE2DSyncBuffer(int fd, bool forCPU)
-{
-	return ionSyncFD(fd, forCPU ? DREAM_ION_IOC_INVALID_CACHE : DREAM_ION_IOC_SYNC);
-}
-
 void dreamGE2DReleaseAccelMemory()
 {
 	while (!s_buffers.empty())
@@ -1629,8 +1601,7 @@ bool dreamGE2DFill(gUnmanagedSurface *dst, const eRect &area, unsigned long col)
 		return false;
 	}
 
-	if (!syncTargetDevice(dst_target))
-		return false;
+	syncTargetDevice(dst_target);
 
 	if (!configureFillTarget(fd, dst_target, fb_dreamos_submit, (unsigned int)col))
 	{
@@ -1656,12 +1627,7 @@ bool dreamGE2DFill(gUnmanagedSurface *dst, const eRect &area, unsigned long col)
 		return false;
 	}
 
-	if (!syncTargetCPU(dst_target)) {
-		dst->nativeAccessFailed = true;
-		dst->cpu_content_valid = false;
-		eWarning("[dreamGE2D] ION CPU sync failed after fill; surface quarantined");
-		return true; // The device already wrote: do not retry into this storage on CPU.
-	}
+	syncTargetCPU(dst_target);
 	++s_stats.fill_ok;
 	if (dst_target.managed)
 		++s_stats.fill_ion_ok;
@@ -1763,8 +1729,8 @@ bool dreamGE2DBlit(gUnmanagedSurface *dst, gUnmanagedSurface *src, const eRect &
 		return false;
 	}
 
-	if (!syncTargetDevice(src_target) || !syncTargetDevice(dst_target))
-		return false;
+	syncTargetDevice(src_target);
+	syncTargetDevice(dst_target);
 
 	struct dream_ge2d_para_s para;
 	const bool fb_operation = src_target.framebuffer || dst_target.framebuffer;
@@ -1833,11 +1799,7 @@ bool dreamGE2DBlit(gUnmanagedSurface *dst, gUnmanagedSurface *src, const eRect &
 		statsEvent("blit-ok");
 	}
 
-	if (!syncTargetCPU(dst_target)) {
-		dst->nativeAccessFailed = true;
-		dst->cpu_content_valid = false;
-		eWarning("[dreamGE2D] ION CPU sync failed after blit; surface quarantined");
-	}
+	syncTargetCPU(dst_target);
 	return true;
 }
 
@@ -1845,35 +1807,6 @@ bool dreamGE2DHasAlphaBlendingSupport()
 {
 	initRuntimeOptions();
 	return s_surface_accel_enabled && s_blend_accel_enabled;
-}
-
-bool dreamGE2DIsActive()
-{
-	return s_ge2d_fd >= 0 || !s_buffers.empty() || s_ge2d_logged_accel_active;
-}
-
-bool dreamGE2DPageCopyEnabled()
-{
-	initRuntimeOptions();
-	return s_flush_enabled;
-}
-
-bool dreamGE2DSurfaceAccelerationEnabled()
-{
-	initRuntimeOptions();
-	return s_surface_accel_enabled;
-}
-
-bool dreamGE2DFillAccelerationEnabled()
-{
-	initRuntimeOptions();
-	return s_fill_accel_enabled;
-}
-
-bool dreamGE2DBlitAccelerationEnabled()
-{
-	initRuntimeOptions();
-	return s_blit_accel_enabled;
 }
 
 void dreamGE2DReset()
@@ -1955,27 +1888,6 @@ bool dreamGE2DIsManagedSurface(const gUnmanagedSurface *surface)
 	return false;
 }
 
-bool dreamGE2DGetDmabuf(const gUnmanagedSurface *surface, int *fd, int *width, int *height, int *stride, int *offset)
-{
-	(void)surface;
-	(void)fd;
-	(void)width;
-	(void)height;
-	(void)stride;
-	(void)offset;
-	return false;
-}
-
-bool dreamGE2DExportSurface(const gUnmanagedSurface *, DreamDmaBuffer &)
-{
-	return false;
-}
-
-bool dreamGE2DSyncBuffer(int, bool)
-{
-	return false;
-}
-
 void dreamGE2DReleaseAccelMemory()
 {
 }
@@ -1999,31 +1911,6 @@ bool dreamGE2DBlit(gUnmanagedSurface *dst, gUnmanagedSurface *src, const eRect &
 }
 
 bool dreamGE2DHasAlphaBlendingSupport()
-{
-	return false;
-}
-
-bool dreamGE2DIsActive()
-{
-	return false;
-}
-
-bool dreamGE2DPageCopyEnabled()
-{
-	return false;
-}
-
-bool dreamGE2DSurfaceAccelerationEnabled()
-{
-	return false;
-}
-
-bool dreamGE2DFillAccelerationEnabled()
-{
-	return false;
-}
-
-bool dreamGE2DBlitAccelerationEnabled()
 {
 	return false;
 }

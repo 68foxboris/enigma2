@@ -10173,6 +10173,9 @@ msgstr "Цветовая модель HDMI"
 msgid "HDMI HDR Type"
 msgstr "HDMI HDR тип"
 
+msgid "HDMI audio output"
+msgstr "Аудиовыход HDMI"
+
 msgid "HDMI recording"
 msgstr "HDMI запись"
 
@@ -20340,6 +20343,9 @@ msgstr "Сменить канал вниз"
 
 msgid "Switch channel up"
 msgstr "Сменить канал вверх"
+
+msgid "Switch off HDMI sound when listening through an optical receiver."
+msgstr "Отключите передачу звука по HDMI при прослушивании через оптический ресивер."
 
 msgid "Switch off the TV to correct input"
 msgstr "Переключить ТВ на корректный вход"

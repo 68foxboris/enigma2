@@ -30,7 +30,7 @@ if VU7376DUO
 SUBDIRS += MiniTV QuadPip
 endif
 
-if DREAMNEXTGEN
+if AML_DVB_AV
 SUBDIRS += QuadPip
 endif
 

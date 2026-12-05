@@ -6,7 +6,7 @@ SUBDIRS = PositionerSetup Satfinder \
 	CableScan FastScan OSDPositionSetup OSD3DSetup VideoClippingSetup \
 	LCNScanner OSDCalibration
 
-if DREAMNEXTGEN
+if AML_SYSTEM_PLUGINS
 SUBDIRS += AmlFRQ VideoEnhancementAML
 else
 SUBDIRS += VideoEnhancement
