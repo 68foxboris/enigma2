@@ -798,14 +798,14 @@ AC_SUBST([VUPL_LIBS])
 AC_SUBST([V3DPLATFORM_CFLAGS])
 AC_SUBST([V3DPLATFORM_LIBS])
 
-if test x"$with_amlogic" = xyes && test "$BOXTYPE" = gtxcombo; then
+if test x"$with_amlogic" = xyes && { test "$BOXTYPE" = gtcombo || test "$BOXTYPE" = gtxcombo; }; then
 	AC_DEFINE(HAVE_AMLOGIC_HDMI, 1, [Use the Amlogic HDMI mode and EDID interfaces])
 	AC_DEFINE(HAVE_AMLOGIC_FBDEV, 1, [Synchronize the fbdev draw and display pages])
 fi
 
-AM_CONDITIONAL(AML_DVB_AV, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtxcombo)
+AM_CONDITIONAL(AML_DVB_AV, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtcombo -o "$BOXTYPE" = gtxcombo)
 AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dms922x)
-AM_CONDITIONAL(AML_SYSTEM_PLUGINS, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtxcombo)
+AM_CONDITIONAL(AML_SYSTEM_PLUGINS, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtcombo -o "$BOXTYPE" = gtxcombo)
 if test "$BOXTYPE" == "dms922x"; then
 	ALSA_CFLAGS="-lasound"
 	FFMPEG_CFLAGS=" -lavdevice -lavformat -lavcodec -lswresample -lswscale -lavutil -lm "
