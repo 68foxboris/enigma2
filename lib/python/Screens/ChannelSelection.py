@@ -2232,13 +2232,13 @@ class ChannelSelectionBase(Screen):
 		if config.usage.oldstyle_channel_select_controls.value:
 			self.changeBouquet(-1)
 		else:
-			self.servicelist.instance.moveSelection(self.servicelist.instance.pageUp)
+			self.servicelist.goLeft()
 
 	def keyRight(self):
 		if config.usage.oldstyle_channel_select_controls.value:
 			self.changeBouquet(+1)
 		else:
-			self.servicelist.instance.moveSelection(self.servicelist.instance.pageDown)
+			self.servicelist.goRight()
 
 	def keyRecord(self):
 		ref = self.getCurrentSelection()
@@ -2661,7 +2661,7 @@ class ChannelSelection(ChannelSelectionBase, ChannelSelectionEdit, ChannelSelect
 		elif (ref.flags & eServiceReference.flagDirectory) == eServiceReference.flagDirectory:
 			if self.isSubservices(ref):
 				self.enterSubservices()
-			elif Components.ParentalControl.parentalControl.isServicePlayable(ref, self.bouquetParentalControlCallback, self.session):
+			elif Components.ParentalControl.parentalControl.isServicePlayable(ref, boundFunction(self.bouquetParentalControlCallback, self.servicePath[:]), self.session):
 				self.enterPath(ref)
 				self.gotoCurrentServiceOrProvider(ref)
 				self.revertMode = None
@@ -2684,7 +2684,8 @@ class ChannelSelection(ChannelSelectionBase, ChannelSelectionEdit, ChannelSelect
 					self.protectContextMenu = True
 					self.close(ref)
 
-	def bouquetParentalControlCallback(self, ref, forceRestart=False):  # 'forceRestart' is used in ParentalControl
+	def bouquetParentalControlCallback(self, servicePath, ref, forceRestart=False):  # 'forceRestart' is used in ParentalControl
+		self.servicePath[:] = servicePath  # The PIN check reloads the list (restoreRoot), go back to the path the bouquet was selected from.
 		self.enterPath(ref)
 		self.gotoCurrentServiceOrProvider(ref)
 		self.revertMode = None
