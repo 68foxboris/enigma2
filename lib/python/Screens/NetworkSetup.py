@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from ipaddress import ip_address
 from os import rename
-from os.path import exists
+from os.path import exists, join
 from re import IGNORECASE, compile
 
 from enigma import eTimer, gRGB
@@ -12,9 +12,9 @@ from Components.config import ConfigIP, ConfigNumber, ConfigPassword, ConfigSele
 from Components.Console import Console
 from Components.Label import Label
 from Components.NetworkManager import Adapter, Connection, Encryption, VpnInfo, WiFiConfig, encryptionLabels, iwBin, iwListBin, networkManager, wlBin, wpaCliBin
+from Components.SystemInfo import BoxInfo
 from Components.Sources.List import List
 from Components.Sources.StaticText import StaticText
-from Components.SystemInfo import BoxInfo
 from Screens.ChoiceBox import ChoiceBox
 from Screens.Information import InformationNetwork
 from Screens.MessageBox import MessageBox
@@ -102,6 +102,7 @@ class NetworkOverview(Screen):
 					<text index="Speed" position="940,0" size="140,50" font="0" foregroundColor="gray" padding="5,0" verticalAlignment="center" />
 				</rowtemplate>
 				<rowtemplate>
+					<text index="AdapterGlyph" position="0,6" size="48,38" font="1" horizontalAlignment="center" padding="5,0" verticalAlignment="center" />
 					<text index="AdapterName" position="60,0" size="170,28" font="2" padding="5,0" verticalAlignment="center" />
 					<text index="AdapterType" position="60,28" size="170,22" font="3" padding="5,0" verticalAlignment="center" />
 					<text index="InternetGlyph" position="230,0" size="40,50" font="4" horizontalAlignment="center" padding="5,0" verticalAlignment="center" />
@@ -114,7 +115,7 @@ class NetworkOverview(Screen):
 				</rowtemplate>
 			</template>
 		</widget>
-		<widget source="savedLabel" render="Label" position="10,270" size="e-20,25" foregroundColor="#005a5a5a" padding="10,0" verticalAlignment="center" widgetBorderColor="#005a5a5a" widgetBorderWidth="1">
+		<widget source="savedLabel" render="Label" position="10,270" size="e-20,25" foregroundColor="gray" padding="10,0" verticalAlignment="center" widgetBorderColor="gray" widgetBorderWidth="1">
 			<convert type="ConditionalShowHide" />
 		</widget>
 		<widget source="savedList" render="Listbox" position="10,305" size="e-20,175">
@@ -1084,7 +1085,7 @@ class NetworkWiFiScan(Screen):
 				</mode>
 			</template>
 		</widget>
-		<widget name="description" position="10,e-85" size="e-20,25" padding="5,0" verticalAlignment="center" widgetBorderColor="#005a5a5a" widgetBorderWidth="1" />
+		<widget name="description" position="10,e-85" size="e-20,25" padding="5,0" verticalAlignment="center" widgetBorderColor="gray" widgetBorderWidth="1" />
 		<widget source="key_red" render="Label" position="10,e-50" size="180,40" backgroundColor="key_red" font="Regular;20" foregroundColor="key_text" horizontalAlignment="center" wrap="off" verticalAlignment="center">
 			<convert type="ConditionalShowHide" />
 		</widget>
@@ -1148,6 +1149,7 @@ class NetworkWiFiScan(Screen):
 		self.scanning = False
 		self.accessPoints: dict[str, ScanResult] = {}
 		self.onLayoutFinish.append(self.layoutFinished)
+		self.onClose.append(self.stopScan)
 
 	def layoutFinished(self):
 		self["list"].enableAutoNavigation(False)
@@ -1162,25 +1164,26 @@ class NetworkWiFiScan(Screen):
 			else:
 				self.close(accessPoint)
 
-	def keyClose(self):
-		if self.console:
+	def stopScan(self):
+		if self.scanning:
+			self.scanning = False
 			self.console.killAll()
+
+	def keyClose(self):
 		self.close(None)
 
 	def closeRecursive(self):
-		if self.console:
-			self.console.killAll()
 		self.close(True)
 
 	def keyStartScan(self):
 		def ifUpCallback(results=None, retVal=0, extraArgs=None):
-			def iwScanCallback(results=None, retVal=0, extraArgs=None):
-				self.console.ePopen((iwBin, iwBin, "dev", self.adapter, "scan"), callback=lambda results, rv, ea=None: scanFinishedCallback(results, self.parseIwScan))
+			def scanCallback(results=None, retVal=0, extraArgs=None):
+				if getattr(self, "scanning", False):
+					self.console.ePopen(command, callback=scanFinishedCallback)
 
-			def iwlistScanCallback(results=None, retVal=0, extraArgs=None):
-				self.console.ePopen((iwListBin, iwListBin, self.adapter, "scanning"), callback=lambda results, rv, ea=None: scanFinishedCallback(results, self.parseIwlist))
-
-			def scanFinishedCallback(results, parser):
+			def scanFinishedCallback(results, retVal, extraArgs=None):
+				if not getattr(self, "scanning", False):
+					return
 				self.scanning = False
 				if isinstance(results, bytes):
 					results = results.decode("UTF-8", errors="replace")
@@ -1211,8 +1214,16 @@ class NetworkWiFiScan(Screen):
 					self["list"].setList([])
 					self["description"].setText(_("No networks found."))
 
+			# Screen.doClose() clears the attributes before delayed console callbacks run.
+			if not getattr(self, "scanning", False):
+				return
 			# iw needs nl80211, drivers without cfg80211 only answer wireless extensions.
-			scanCallback = iwScanCallback if exists(f"/sys/class/net/{self.adapter}/phy80211") else iwlistScanCallback
+			if exists(join("/sys/class/net", self.adapter, "phy80211")):
+				command = (iwBin, iwBin, "dev", self.adapter, "scan")
+				parser = self.parseIwScan
+			else:
+				command = (iwListBin, iwListBin, self.adapter, "scanning")
+				parser = self.parseIwlist
 			if not networkManager.wpaSupplicantRunning(self.adapter) and self.adapterObj.isBroadcomWl:
 				self.console.ePopen((wlBin, wlBin, "up"), callback=scanCallback)
 			else:
