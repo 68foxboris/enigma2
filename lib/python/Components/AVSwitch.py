@@ -277,6 +277,7 @@ def InitAVSwitch():
 	config.av.policy_169.addNotifier(avSwitch.setPolicy169)
 	config.osd = ConfigSubsection()
 	config.osd.language = ConfigText(default=config.misc.locale.value)
+	config.osd.calibrationResolution = ConfigText(default="")
 	if useOSDPositionAxis():
 		limits = [int(x) for x in eAVControl.getInstance().getOSDAxis().split()]
 		config.osd.dst_left = ConfigSelectionInteger(default=limits[0], first=limits[0] - 255, last=limits[0] + 255, step=1, wrap=False)
@@ -1273,6 +1274,26 @@ class AVSwitchBase:
 	def setVideoModeDirect(self, mode):
 		eAVControl.getInstance().setVideoMode(mode)
 
+	def updateOSDCalibration(self):
+		size = getDesktop(0).size()
+		resolution = f"{size.width()}x{size.height()}"
+		previousResolution = config.osd.calibrationResolution.value
+		if previousResolution != resolution:
+			if previousResolution:
+				useAxis = useOSDPositionAxis()
+				limits = [int(x) for x in eAVControl.getInstance().getOSDAxis().split()] if useAxis else (0, 0, 720, 576)
+				positionConfig = (config.osd.dst_left, config.osd.dst_top, config.osd.dst_width, config.osd.dst_height)
+				for configElement, default in zip(positionConfig, limits):
+					if useAxis:
+						configElement.setChoices(default=default, first=default - 255, last=default + 255)
+					configElement.setValue(default)
+					configElement.save()
+				print(f"[AVSwitch] Reset OSD calibration after GUI resolution change from {previousResolution} to {resolution}.")
+			# Adopt existing calibration on first use; subsequent resolution changes reset it.
+			config.osd.calibrationResolution.value = resolution
+			config.osd.calibrationResolution.save()
+			configfile.save()
+
 	def matchFrameRate(self, port, mode, rate, frameRate):
 		if port != "HDMI" or rate not in ("auto", "multi"):
 			return False
@@ -1306,7 +1327,8 @@ class AVSwitchBase:
 			if force == 50:
 				mode24 = mode50
 		if not (GTMEDIA_COMBO and force is None and config.av.autores.value == "disabled" and self.matchFrameRate(port, mode, rate, eAVControl.getInstance().getFrameRate(0))):
-			eAVControl.getInstance().setVideoModeMulti(mode50, mode60, mode24, 1)		if useOSDPositionAxis():
+			eAVControl.getInstance().setVideoModeMulti(mode50, mode60, mode24, 1)
+		if useOSDPositionAxis():
 			limits = [int(x) for x in eAVControl.getInstance().getOSDAxis(mode).split()]
 			config.osd.dst_left.setChoices(default=limits[0], first=limits[0] - 255, last=limits[0] + 255)
 			config.osd.dst_top.setChoices(default=limits[1], first=limits[1] - 255, last=limits[1] + 255)
