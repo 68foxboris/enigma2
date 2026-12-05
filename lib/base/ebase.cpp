@@ -141,18 +141,16 @@ eMainloop::~eMainloop()
 void eMainloop::addSocketNotifier(eSocketNotifier *sn)
 {
 	int fd = sn->getFD();
-	if (m_inActivate && m_inActivate->ref == 1)
+	auto existing = notifiers.find(fd);
+	if (existing != notifiers.end())
 	{
-		/*  when the current active SocketNotifier's refcount is one,
-			then no more external references are existing.
-			So it gets destroyed when the activate callback is finished (->AddRef() / ->Release() calls in processOneEvent).
-			But then the sn->stop() is called to late for the next Asserion.
-			Thus we call sn->stop() here (this implicitly calls eMainloop::removeSocketNotifier) and we don't get trouble
-			with the next Assertion.
-		*/
-		m_inActivate->stop();
+		// A closed fd can be reused before the old notifier is destroyed.
+		// Stop it first so its destructor cannot unregister the replacement.
+		eSocketNotifier *previous = existing->second;
+		if (previous != m_inActivate || previous->ref != 1)
+			eWarning("[eMainloop] Replacing socket notifier for fd %d (events %#x -> %#x)", fd, previous->getRequested(), sn->getRequested());
+		previous->stop();
 	}
-	ASSERT(notifiers.find(fd) == notifiers.end());
 	notifiers[fd]=sn;
 }
 
@@ -173,7 +171,6 @@ void eMainloop::removeSocketNotifier(eSocketNotifier *sn)
 int eMainloop::processOneEvent(long user_timeout, PyObject **res, ePyObject additional)
 {
 	int return_reason = 0;
-
 	if (additional && !PyDict_Check(additional))
 		eFatal("[eMainloop::processOneEvent] additional, but it's not dict");
 
@@ -279,7 +276,7 @@ int eMainloop::processOneEvent(long user_timeout, PyObject **res, ePyObject addi
 		{
 			if (pfd[i].revents)
 			{
-				if (!*res)
+				if (!*res)  // NOSONAR
 					*res = PyList_New(0);
 				ePyObject it = PyTuple_New(2);
 				PyTuple_SET_ITEM(it, 0, PyLong_FromLong(pfd[i].fd));
@@ -297,7 +294,6 @@ int eMainloop::processOneEvent(long user_timeout, PyObject **res, ePyObject addi
 		else
 			return_reason = 2; /* don't assume the timeout has passed when we got a signal */
 	}
-
 	return return_reason;
 }
 
