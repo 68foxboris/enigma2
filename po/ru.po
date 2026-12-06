@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: enigma2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-02-01 11:29+0330\n"
-"PO-Revision-Date: 2026-11-29 21:13+0300\n"
+"PO-Revision-Date: 2026-12-06 14:40+0200\n"
 "Last-Translator: foxbob <boris.fox.solovyev@gmail.com>\n"
 "Language-Team: RU locale edited by foxbob\n"
 "Language: ru\n"
@@ -2606,6 +2606,9 @@ msgstr "Предоставить гостевой доступ"
 
 msgid "Allow quitting movie player with exit"
 msgstr "Выход из видеопроигрывателя по кнопке 'EXIT'"
+
+msgid "Allow instantly toggle alternative infobars"
+msgstr "Позволяет мгновенно переключать альтернативные информационные панели"
 
 msgid "Allow subtitle language to equal audio language"
 msgstr "Допускать совпадение языка субтитров с языком аудио"
@@ -14313,7 +14316,7 @@ msgid "Picture crossfade duration (ms)"
 msgstr "Длительность перекрестного перехода между изображениями (мс)"
 
 msgid "Picture player crossfade"
-msgstr "Плавный переход между изображениями" 
+msgstr "Плавный переход между изображениями"
 
 msgid "Pillarbox"
 msgstr "Чёрные полосы слева и справа"
@@ -20261,7 +20264,6 @@ msgstr "Судан"
 msgid "Suffix character"
 msgstr "Суффиксный символ"
 
-
 msgid "Sun"
 msgstr "Вс"
 
@@ -21359,7 +21361,6 @@ msgstr "Время"
 msgid "Time Format"
 msgstr "Формат времени"
 
-
 msgid "Timeout"
 msgstr "Перерыв"
 
@@ -21404,7 +21405,6 @@ msgstr "Нормальные скорости для быстрой перемо
 
 msgid "Time separator"
 msgstr "Разделитель времени"
-
 
 msgid "Time scale"
 msgstr "Шкала времени"
@@ -23621,6 +23621,9 @@ msgstr "При включении таймшифт автоматически б
 
 msgid "When enabled, use DHCP for the IP configuration."
 msgstr "Если этот параметр включен, используйте DHCP для конфигурации IP."
+
+msgid "When enabled you can instantly toggle with long OK or when the channellist appears with long OK it will be long exit list via the OK button, the infobar toggle is then transfered to exit button between two different second infobars and two different standard infobars when the skin does support this feature"
+msgstr "Если эта функция включена, вы можете мгновенно переключаться между элементами интерфейса, удерживая нажатой кнопку «OK». При открытом списке каналов длительное нажатие кнопки «OK» приведет к его закрытию. В этом режиме функция переключения инфопанелей (информационных полос) переносится на кнопку «EXIT» — она позволяет циклически переключаться между различными вариантами дополнительных и стандартных инфопанелей (при условии, что используемый скин поддерживает данную возможность)"
 
 msgid "When enabled, your %s %s will automatically use the audio track which you selected before."
 msgstr "Если этот параметр включен,ваш %s %s будет автоматически использовать звуковую дорожку,которую вы выбрали ранее."
