@@ -2,12 +2,14 @@
 #include <vector>
 #include <csignal>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <algorithm>
 #include <execinfo.h>
 #include <dlfcn.h>
 #include <lib/base/eenv.h>
 #include <lib/base/eerror.h>
+#include <lib/base/esimpleconfig.h>
 #include <lib/base/nconfig.h>
 #include <lib/gdi/gmaindc.h>
 #include <asm/ptrace.h>
@@ -22,32 +24,23 @@
 void retrieveLogBuffer(const char **p1, unsigned int *s1, const char **p2, unsigned int *s2);
 void clearRingBuffer();
 
-static const std::string getConfigString(const std::string &key, const std::string &defaultValue)
+static const std::string getConfigString(const char* key, const char* defaultValue)
 {
-	std::string value = eConfigManager::getConfigValue(key.c_str());
+	std::string value = eConfigManager::getConfigValue(key);
 
 	//we get at least the default value if python is still alive
 	if (!value.empty())
 		return value;
 
-	value = defaultValue;
-
-	// get value from enigma2 settings file
-	std::ifstream in(eEnv::resolve("${sysconfdir}/enigma2/settings").c_str());
-	if (in.good()) {
-		do {
-			std::string line;
-			std::getline(in, line);
-			size_t size = key.size();
-			if (!line.compare(0, size, key) && line[size] == '=') {
-				value = line.substr(size + 1);
-				break;
-			}
-		} while (in.good());
-		in.close();
+	// A fatal signal can interrupt a cached getter while it holds the cache lock.
+	std::map<std::string, std::string> values;
+	if (eSimpleConfig::getValues(values))
+	{
+		auto it = values.find(key);
+		if (it != values.end())
+			return it->second;
 	}
-
-	return value;
+	return defaultValue;
 }
 
 /* get the kernel log aka dmesg */
