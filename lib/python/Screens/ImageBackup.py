@@ -8,12 +8,12 @@ from Components.config import config, configfile
 from Components.Harddisk import Freespace
 from Components.SystemInfo import BoxInfo, getBoxDisplayName
 from Components.Sources.StaticText import StaticText
-from Screens.Console import Console
 from Screens.ChoiceBox import ChoiceBox
+from Screens.Console import Console
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
-from Tools.MultiBoot import MultiBoot
 from Tools.Directories import fileReadLines, fileWriteLines
+from Tools.MultiBoot import MultiBoot
 
 MODULE_NAME = __name__.split(".")[-1]
 
@@ -70,12 +70,12 @@ class ImageBackup(Screen):
 			"save": (self.keyStart, _("Start the backup of the selected image")),
 			"close": (self.keyCloseRecursive, _("Exit and close all screens without performing a backup")),
 			"ok": (self.keyStart, _("Start the backup of the selected image")),
-			"top": (self["config"].goTop, _("Move to first line / screen")),
+			"top": (self["config"].goTop, _("Move to the first line / screen")),
 			"pageUp": (self["config"].goPageUp, _("Move up a screen")),
 			"up": (self["config"].goLineUp, _("Move up a line")),
 			"down": (self["config"].goLineDown, _("Move down a line")),
 			"pageDown": (self["config"].goPageDown, _("Move down a screen")),
-			"bottom": (self["config"].goBottom, _("Move to last line / screen"))
+			"bottom": (self["config"].goBottom, _("Move to the last line / screen"))
 		}, prio=0, description=_("Image Backup Actions"))
 		self.bzip2Cmd = "/usr/bin/bzip2"
 		self.catCmd = "/bin/cat"
@@ -532,7 +532,7 @@ class ImageBackup(Screen):
 				cmdLines.append(f"\t{self.copyCmd} {backupRoot}etc/image-version {mainDestination}")
 				cmdLines.append("fi")
 				if not recovery:
-					if model in ("dm7405nand", "dms922x"):
+					if model in ("dm800se", "dm500hd") or BoxInfo.getItem("DreamOneTwo"):
 						cmdLines.append(f"{self.touchCmd} {mainDestination}{kernelFile}")
 					elif MultiBoot.canMultiBoot() or mtdKernel.startswith("mmcblk0") or model in ("h8", "h8se", "hzero"):
 						cmdLines.append(f"{self.moveCmd} {workDir}{kernelFile} {mainDestination}")
@@ -540,7 +540,7 @@ class ImageBackup(Screen):
 						cmdLines.append(f"{self.moveCmd} {workDir}vmlinux.gz {mainDestination}{kernelFile}")
 					rootFile = "rootfs.tar.bz2" if smallBoxBackup else (slotInfo.get("rootfile") or BoxInfo.getItem("rootfile"))
 					if rootFile in ("rootfs.tar.bz2", "rootfs-two.tar.bz2", "rootfs-one.tar.bz2"):
-						if model == "dms922x":
+						if BoxInfo.getItem("DreamOneTwo"):
 							cmdLines.append(f"{self.moveCmd} {workDir}rootfs.tar.bz2 {mainDestination}{rootFile}")
 						else:
 							cmdLines.append(f"{self.moveCmd} {workDir}{rootFile} {mainDestination}")

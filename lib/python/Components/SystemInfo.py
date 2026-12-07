@@ -386,6 +386,9 @@ DISPLAYMODEL = BoxInfo.getItem("displaymodel")
 DISPLAYBRAND = BoxInfo.getItem("displaybrand")
 MACHINEBUILD = BoxInfo.getItem("machinebuild")
 
+BoxInfo.setItem("DreamOneTwo", MODEL in {"dreamone", "dreamtwo"})
+BoxInfo.setItem("GTMediaCombo", MACHINEBUILD in {"gtcombo", "gtxcombo"})
+
 
 def getBoxDisplayName():  # This function returns a tuple like ("BRANDNAME", "BOXNAME")
 	return (DISPLAYBRAND, DISPLAYMODEL)
@@ -403,7 +406,7 @@ def getDemodVersion():
 
 
 def getNumVideoDecoders():
-	if MACHINEBUILD in {"gtcombo", "gtxcombo"} and exists("/dev/amstream_vframe"):
+	if BoxInfo.getItem("GTMediaCombo") and exists("/dev/amstream_vframe"):
 		return 2 if exists("/sys/class/video/axis_pip") else 1
 	numVideoDecoders = 0
 	while fileExists(f"/dev/dvb/adapter0/video{numVideoDecoders}", "f"):

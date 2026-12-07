@@ -247,8 +247,12 @@ class StandbyScreen(Screen):
 		inStandby = self
 		self.session.isStandby = True
 		self.session.screen["Standby"].boolean = True
-		if self.StandbyCounterIncrease:
-			config.misc.standbyCounter.value += 1
+		config.misc.standbyCounter.value += 1
+		if BoxInfo.getItem("AmlogicFamily") and not BoxInfo.getItem("GTMediaCombo"):
+			try:
+				open("/proc/stb/lcd/oled_brightness", "w").write("0")
+			except OSError:
+				pass
 
 	def Power(self):
 		print("[Standby] leave standby")
