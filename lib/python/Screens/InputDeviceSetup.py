@@ -1,81 +1,36 @@
-# -*- coding: utf-8 -*-
-from Screens.Screen import Screen
-from Screens.MessageBox import MessageBox
-from Screens.Setup import Setup
-from Components.InputDevice import inputDevices, iRcTypeControl
-from Components.Sources.StaticText import StaticText
+from Components.ActionMap import HelpableActionMap
+from Components.config import ConfigSelection, ConfigYesNo, config, getConfigListEntry
+from Components.InputDevice import iRcTypeControl, inputDevices, keyboard
+from Components.SystemInfo import BoxInfo, getBoxDisplayName
 from Components.Sources.List import List
-from Components.config import config, ConfigYesNo, ConfigSelection
-from Components.ConfigList import ConfigListScreen
-from Components.ActionMap import ActionMap, HelpableActionMap
-from Tools.Directories import resolveFilename, SCOPE_CURRENT_SKIN
+from Components.Sources.StaticText import StaticText
+from Screens.MessageBox import MessageBox
+from Screens.Screen import Screen
+from Screens.Setup import Setup
+from Tools.Directories import SCOPE_GUISKIN, resolveFilename
 from Tools.LoadPixmap import LoadPixmap
-from Components.SystemInfo import BoxInfo
-from enigma import getDesktop
-
-def getDesktopSize():
-	s = getDesktop(0).size()
-	return (s.width(), s.height())
-
-def isHD():
-	desktopSize = getDesktopSize()
-	return desktopSize[0] == 1280
 
 
 class InputDeviceSelection(Screen):
-	skin = """
-	<screen name="InputDeviceSelection" position="center,center" size="560,400">
-		<ePixmap pixmap="buttons/red.png" position="0,0" size="140,40" alphaTest="on"/>
-		<ePixmap pixmap="buttons/green.png" position="140,0" size="140,40" alphaTest="on"/>
-		<ePixmap pixmap="buttons/yellow.png" position="280,0" size="140,40" alphaTest="on"/>
-		<ePixmap pixmap="buttons/blue.png" position="420,0" size="140,40" alphaTest="on"/>
-		<widget source="key_red" render="Label" position="0,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#9f1313" transparent="1"/>
-		<widget source="key_green" render="Label" position="140,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#1f771f" transparent="1"/>
-		<widget source="key_yellow" render="Label" position="280,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#a08500" transparent="1"/>
-		<widget source="key_blue" render="Label" position="420,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#18188b" transparent="1"/>
-		<widget source="list" render="Listbox" position="5,50" size="550,280" zPosition="10" scrollbarMode="showOnDemand">
-			<convert type="TemplatedMultiContent">
-			<!--  device, description, devicepng, divpng  -->
-							{"template": [
-									MultiContentEntryPixmapAlphaBlend(pos = (2, 8), size = (54, 54), png = 2), # index 3 is the interface pixmap
-									MultiContentEntryText(pos = (65, 6), size = (450, 54), font=0, flags = RT_horizontalAlignment_LEFT|RT_verticalAlignment_CENTER|RT_WRAP, text = 1), # index 1 is the interfacename
-								],
-							"fonts": [gFont("Regular", 28),gFont("Regular", 20)],
-							"itemHeight": 70
-							}
-			</convert>
-		</widget>
-		<ePixmap pixmap="div-h.png" position="0,340" zPosition="1" size="560,2"/>
-		<widget source="introduction" render="Label" position="0,350" size="560,50" zPosition="10" font="Regular;21" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#25062748" transparent="1"/>
-	</screen>"""
-
 	def __init__(self, session):
 		Screen.__init__(self, session, enableHelp=True)
 		self.setTitle(_("Select input device"))
-
 		self.edittext = _("Press OK to edit the settings.")
-
 		self["key_red"] = StaticText(_("Close"))
 		self["key_green"] = StaticText(_("Select"))
 		self["key_yellow"] = StaticText()
 		self["key_blue"] = StaticText()
 		self["introduction"] = StaticText(self.edittext)
-
 		self.devices = [(inputDevices.getDeviceName(x), x) for x in inputDevices.getDeviceList()]
 		print(f"[InputDeviceSelection] found devices :-> {len(self.devices)} {str(self.devices)}")
-
-		self["OkCancelActions"] = HelpableActionMap(self, ["OkCancelActions"],
-			{
+		self["OkCancelActions"] = HelpableActionMap(self, "OkCancelActions", {
 			"cancel": (self.close, _("Exit input device selection.")),
-			"ok": (self.okbuttonClick, _("Select input device.")),
-			}, -2)
-
-		self["ColorActions"] = HelpableActionMap(self, ["ColorActions"],
-			{
+			"ok": (self.okbuttonClick, _("Select input device."))
+		}, prio=-2)
+		self["ColorActions"] = HelpableActionMap(self, "ColorActions", {
 			"red": (self.close, _("Exit input device selection.")),
-			"green": (self.okbuttonClick, _("Select input device.")),
-			}, -2)
-
+			"green": (self.okbuttonClick, _("Select input device."))
+		}, prio=-2)
 		self.currentIndex = 0
 		self.list = []
 		self["list"] = List(self.list)
@@ -86,46 +41,43 @@ class InputDeviceSelection(Screen):
 		self.currentIndex = 0
 
 	def buildInterfaceList(self, device, description, type, isinputdevice=True):
-		divpng = LoadPixmap(cached=True, path=resolveFilename(SCOPE_CURRENT_SKIN, "div-h.png"))
+		divpng = LoadPixmap(cached=True, path=resolveFilename(SCOPE_GUISKIN, "div-h.png"))
 		# activepng = None
 		devicepng = None
 		enabled = inputDevices.getDeviceAttribute(device, "enabled")
-
 		if type == "remote":
 			if config.misc.rcused.value == 0:
 				if enabled:
-					devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_rcnew-configured.png"))
+					devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_rcnew-configured.png"))
 				else:
-					devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_rcnew.png"))
+					devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_rcnew.png"))
 			else:
 				if enabled:
-					devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_rcold-configured.png"))
+					devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_rcold-configured.png"))
 				else:
-					devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_rcold.png"))
-		elif type == 'keyboard':
+					devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_rcold.png"))
+		elif type == "keyboard":
 			if enabled:
-				devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_keyboard-configured.png"))
+				devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_keyboard-configured.png"))
 			else:
-				devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_keyboard.png"))
+				devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_keyboard.png"))
 		elif type == "mouse":
 			if enabled:
-				devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_mouse-configured.png"))
+				devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_mouse-configured.png"))
 			else:
-				devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_mouse.png"))
+				devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_mouse.png"))
 		elif isinputdevice:
-			devicepng = LoadPixmap(resolveFilename(SCOPE_CURRENT_SKIN, "icons/input_rcnew.png"))
-		return ((device, description, devicepng, divpng))
+			devicepng = LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/input_rcnew.png"))
+		return device, description, devicepng, divpng
 
 	def updateList(self):
 		self.list = []
-
 		if iRcTypeControl.multipleRcSupported():
 			self.list.append(self.buildInterfaceList("rctype", _("Configure remote control type"), None, False))
 
 		for x in self.devices:
 			dev_type = inputDevices.getDeviceAttribute(x[1], "type")
 			self.list.append(self.buildInterfaceList(x[1], _(x[0]), dev_type))
-
 		self["list"].setList(self.list)
 		self["list"].setIndex(self.currentIndex)
 
@@ -165,141 +117,103 @@ class KeyboardSelection(Setup):
 			self.session.openWithCallback(keySaveCallback, MessageBox, _("Is the keyboard working?"), MessageBox.TYPE_YESNO, timeout=30, default=True, timeout_default=False, windowTitle=self.getTitle())
 
 
-class InputDeviceSetup(ConfigListScreen, Screen):
-
-	skin = """
-		<screen name="InputDeviceSetup" position="center,center" size="560,440">
-			<ePixmap pixmap="buttons/red.png" position="0,0" size="140,40" alphaTest="on" />
-			<ePixmap pixmap="buttons/green.png" position="140,0" size="140,40" alphaTest="on" />
-			<ePixmap pixmap="buttons/yellow.png" position="280,0" size="140,40" alphaTest="on" />
-			<ePixmap pixmap="buttons/blue.png" position="420,0" size="140,40" alphaTest="on" />
-			<widget source="key_red" render="Label" position="0,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#9f1313" transparent="1" />
-			<widget source="key_green" render="Label" position="140,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#1f771f" transparent="1" />
-			<widget source="key_yellow" render="Label" position="280,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#a08500" transparent="1" />
-			<widget source="key_blue" render="Label" position="420,0" zPosition="1" size="140,40" font="Regular;20" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#18188b" transparent="1" />
-			<widget name="config" position="5,50" size="550,350" scrollbarMode="showOnDemand" />
-			<ePixmap pixmap="div-h.png" position="0,400" zPosition="1" size="560,2" />
-			<widget source="introduction" render="Label" position="5,410" size="550,30" zPosition="10" font="Regular;21" horizontalAlignment="center" verticalAlignment="center" backgroundColor="#25062748" transparent="1" />
-		</screen>"""
-
+class InputDeviceSetup(Setup):
 	def __init__(self, session, device):
-		Screen.__init__(self, session)
-		self.setTitle(_("Input device setup"))
-		self.inputDevice = device
-		inputDevices.currentDevice = self.inputDevice
-		self.enableEntry = None
-		self.repeatEntry = None
-		self.delayEntry = None
-		self.nameEntry = None
-		self.enableConfigEntry = None
-
-		self.list = []
-		ConfigListScreen.__init__(self, self.list, session=session, on_change=self.createSetup, fullUI=True)
-		self["introduction"] = StaticText()
-
-		self.createSetup()
-		self.onLayoutFinish.append(self.layoutFinished)
+		self.device = device
+		inputDevices.currentDevice = self.device
+		configItem = getattr(config.inputDevices, device)
+		self.enableEntry = getConfigListEntry(self.formatItemText(_("Change repeat and delay settings?")), configItem.enabled, self.formatItemDescription(configItem.enabled, _("Select 'Yes' to enable editing of this device's settings. Selecting 'No' resets the devices settings to their default values.")))
+		self.nameEntry = getConfigListEntry(self.formatItemText(_("Device name:")), configItem.name, self.formatItemDescription(configItem.name, _("Enter a new name for this device.")))
+		self.delayEntry = getConfigListEntry(self.formatItemText(_("Delay before key repeat starts:")), configItem.delay, self.formatItemDescription(configItem.delay, _("Select the time delay before the button starts repeating.")))
+		self.repeatEntry = getConfigListEntry(self.formatItemText(_("Interval between keys when repeating:")), configItem.repeat, self.formatItemDescription(configItem.repeat, _("Select the time delay between each repeat of the button.")))
+		Setup.__init__(self, session, "InputDeviceSetup")
+		self.setTitle(_("Setup InputDevice"))
+		# self.skinName.insert(0, "InputDeviceDriverSetup")
 		self.onClose.append(self.cleanup)
-
-	def layoutFinished(self):
-		listWidth = self["config"].l.getItemSize().width()
-		# use 20% of list width for sliders
-		self["config"].l.setSeperation(int(listWidth * .8))
+		# For generating strings into .po only.
+		devicenames = [  # noqa: F841
+			_("%s %s front panel") % getBoxDisplayName(),
+			_("%s %s front panel") % getBoxDisplayName(),
+			_("%s %s remote control (native)") % getBoxDisplayName(),
+			_("%s %s advanced remote control (native)") % getBoxDisplayName(),
+			_("%s %s ir keyboard") % getBoxDisplayName(),
+			_("%s %s ir mouse") % getBoxDisplayName()
+		]
 
 	def cleanup(self):
 		inputDevices.currentDevice = None
 
-	def createSetup(self):
-		self.list = []
-		self.enableEntry = (_("Change repeat and delay settings?"), getattr(config.inputDevices, self.inputDevice).enabled)
-		self.repeatEntry = (_("Interval between keys when repeating:"), getattr(config.inputDevices, self.inputDevice).repeat)
-		self.delayEntry = (_("Delay before key repeat starts:"), getattr(config.inputDevices, self.inputDevice).delay)
-		self.nameEntry = (_("Device name:"), getattr(config.inputDevices, self.inputDevice).name)
-		if self.enableEntry:
-			if isinstance(self.enableEntry[1], ConfigYesNo):
-				self.enableConfigEntry = self.enableEntry[1]
-
-		self.list.append(self.enableEntry)
-		if self.enableConfigEntry:
-			if self.enableConfigEntry.value:
-				self.list.append(self.repeatEntry)
-				self.list.append(self.delayEntry)
+	def createSetup(self, appendItems=None, prependItems=None):
+		settingsList = []
+		if self.enableEntry and isinstance(self.enableEntry[1], ConfigYesNo):
+			settingsList.append(self.enableEntry)
+			if self.enableEntry[1].value is True:
+				settingsList.append(self.nameEntry)
+				settingsList.append(self.delayEntry)
+				settingsList.append(self.repeatEntry)
 			else:
-				self.repeatEntry[1].setValue(self.repeatEntry[1].default)
-				self["config"].invalidate(self.repeatEntry)
-				self.delayEntry[1].setValue(self.delayEntry[1].default)
-				self["config"].invalidate(self.delayEntry)
 				self.nameEntry[1].setValue(self.nameEntry[1].default)
-				self["config"].invalidate(self.nameEntry)
+				self.delayEntry[1].setValue(self.delayEntry[1].default)
+				self.repeatEntry[1].setValue(self.repeatEntry[1].default)
+		self["config"].list = settingsList
 
-		self["config"].list = self.list
-		if not self.selectionChanged in self["config"].onSelectionChanged:
-			self["config"].onSelectionChanged.append(self.selectionChanged)
-		self.selectionChanged()
+	def keySave(self):
+		self.session.openWithCallback(self.keySaveConfirm, MessageBox, _("Use these input device settings?"), MessageBox.TYPE_YESNO, timeout=20, default=True)
 
-	def selectionChanged(self):
-		if self["config"].getCurrent() == self.enableEntry:
-			self["introduction"].setText(_("Current device: ") + str(inputDevices.getDeviceAttribute(self.inputDevice, "name")))
+	def keySaveConfirm(self, confirmed):
+		if confirmed:
+			configItem = getattr(config.inputDevices, self.device)
+			configItem.save()
+			print(f"[InputDeviceSetup] Changes made for '{self.device}' ({self.nameEntry[1].value}) saved.")
+			return Setup.keySave(self)
 		else:
-			self["introduction"].setText(_("Current value: ") + self.getCurrentValue() + _(" ms"))
-
-	def newConfig(self):
-		current = self["config"].getCurrent()
-		if current:
-			if current == self.enableEntry:
-				self.createSetup()
-
-	def keyLeft(self):
-		ConfigListScreen.keyLeft(self)
-		self.newConfig()
-
-	def keyRight(self):
-		ConfigListScreen.keyRight(self)
-		self.newConfig()
-
-	def confirm(self, confirmed):
-		if not confirmed:
-			print("[InputDeviceSetup] not confirmed")
-			return
-		else:
-			self.nameEntry[1].setValue(inputDevices.getDeviceAttribute(self.inputDevice, 'name'))
-			getattr(config.inputDevices, self.inputDevice).name.save()
-			self.keySave()
-
-	def apply(self):
-		self.session.openWithCallback(self.confirm, MessageBox, _("Use these input device settings?"), MessageBox.TYPE_YESNO, timeout=20, default=True)
+			print(f"[InputDeviceSetup] Changes made for '{self.device}' ({self.nameEntry[1].value}) were not confirmed.")
 
 
-class RemoteControlType(ConfigListScreen, Screen):
-	rcList = [
+class RemoteControlType(Setup):
+	if BoxInfo.getItem("brand") in ("broadmedia", "octagon", "odin", "protek", "ultramini") or BoxInfo.getItem("machinebuild") in ("et7000", "et7100", "et7200", "et7500", "et7x00", "et8500", "et1x000", "et13000"):
+		rcList = [
 			("0", _("Default")),
+			("3", "MaraM9"),
 			("4", _("DMM normal")),
 			("5", "et9000/et9100"),
 			("6", _("DMM advanced")),
-			("7", "et5000/et6000"),
-			("8", "VU+"),
-			("9", "et8000/et10000"),
-			("11", "et9200/et9500/et6500"),
+			("7", "et5000/6000"),
+			("8", "VU+ vuduo/vusolo/vuuno"),
+			("9", "et8000/et10000/et13000/SF5008"),
+			("11", "et9200/9500/6500"),
 			("13", "et4000"),
-			("14", "xp1000"),
-			("16", "HDx1/HD1xxx/HD5x0C/VS1x00/et7x00(mini)/et8500"),
-			("18", "F1/F3/F4(TURBO)"),
+			("14", "XP1000"),
+			("16", "HD11/HD51/HD1100/HD1200/HD1265/HD1500/HD500C/HD530C/et7x00/et8500/VS1000/VS1500"),
+			("17", "XP3000"),
+			("18", "F1/F3/F4/F4-TURBO/TRIPLEX"),
 			("19", "HD2400"),
 			("20", "Zgemma Star S/2S/H1/H2"),
-			("21", ("Zgemma H.S/H.2S/H.2H/H5/H7" + _("(old model)"))),
-			("24", "Axas E4HD Ultra"),
-			("25", ("Zgemma I55Plus/H8/H9" + _("(old model)"))),
-			("27", "HD60/HD66SE/Multibox(SE/PRO)"),
-			("28", "I55SE/H7/H9(SE)/H9COMBO(SE)/H9TWIN(SE)/H10/H11/H17"),
-			("30", "PULSe 4K(mini)")
+			("21", "Zgemma H.S/H.2S/H.2H/H5/H7/H17"),
+			("31", "VU+ vuduo4k/vuduo4kse/vuuno4kse/vuzero4k"),
+			("500", "WWIO_BRE2ZE_TC"),
+			("501", "OCTAGON_SF4008"),
+			("502", "GIGABLUE Black"),
+			("503", "MIRACLEBOX_TWINPLUS"),
+			("504", "E3HD/XPEEDLX/GI"),
+			("505", "ODIN_M7"),
+			("507", "Beyonwiz U4"),
+			("511", "OCTAGON SF5008")
 		]
-
-	defaultRcList = [
+		defaultRcList = [
+			("default", 0),
 			("et4000", 13),
 			("et5000", 7),
 			("et6000", 7),
 			("et6500", 11),
+			("et7x00", 16),
+			("et7100", 16),
+			("et7000", 16),
+			("et7500", 16),
+			("et7000mini", 16),
 			("et8000", 9),
+			("et13000", 9),
+			("et8500", 16),
 			("et9000", 5),
 			("et9100", 5),
 			("et9200", 11),
@@ -309,73 +223,159 @@ class RemoteControlType(ConfigListScreen, Screen):
 			("formuler3", 18),
 			("formuler4", 18),
 			("formuler4turbo", 18),
-			("xp1000", 14),
-			("vs1000", 16),
-			("vs1500", 16),
-			("hd500c", 16),
-			("hd530c", 16),
 			("hd11", 16),
 			("hd51", 16),
+			("hd1100", 16),
 			("hd1200", 16),
 			("hd1265", 16),
-			("hd1100", 16),
+			("hd500c", 16),
+			("hd530c", 16),
+			("vs1000", 16),
+			("vs1500", 16),
 			("hd2400", 19),
+			("triplex", 18),
+			("xp1000", 14),
+			("xp3000", 17),
+			("sh1", 20),
+			("h3", 21),
+			("h5", 21),
+			("h7", 21),
+			("h17", 21),
+			("bre2ze_tc", 500),
+			("sf4008", 501),
+			("g100", 501),
+			("sf4018", 501),
+			("gbquadplus", 502),
+			("g300", 503),
+			("e3hd", 504),
+			("et7000mini", 504),
+			("et1x000", 504),
+			("xpeedc.", 504),
+			("odinm7", 505),
+			("beyonwizu4", 507),
+			("sf5008", 511)
+		]
+	else:
+		rcList = [
+			("0", _("Default")),
+			("3", "MaraM9"),
+			("4", _("DMM normal")),
+			("5", "et9000/et9100"),
+			("6", _("DMM advanced")),
+			("7", "et5000/6000"),
+			("8", "VU+ vuduo/vusolo/vuuno"),
+			("9", "et8000/et10000/et13000"),
+			("11", "et9200/9500/6500"),
+			("13", "et4000"),
+			("14", "XP1000"),
+			("16", "HD11/HD51/HD1100/HD1200/HD1265/HD1500/HD500C/HD530C/VS1000/VS1500"),
+			("17", "XP3000"),
+			("18", "F1/F3/F4/F4-TURBO/TRIPLEX"),
+			("19", "HD2400"),
+			("20", "Zgemma Star S/2S/H1/H2"),
+			("21", _("Zgemma H.S/H.2S/H.2H/H5/H7 old Model")),
+			("22", "Zgemma i55"),
+			("23", "WWIO 4K"),
+			("24", "Axas E4HD Ultra"),
+			("25", "Zgemma H8/H0/H9/I55Plus old Model"),
+			("26", "Protek 4K UHD/HD61"),
+			("27", "HD60/HD66SE/Multibox/Multiboxse/Multiboxpro"),
+			("28", _("H8SE/I55SE/H7/H17/H9/H9SE/H9COMBO/H9COMBOSE/H10/H11 new Model")),
+			("31", "VU+ vuduo4k/vuduo4kse/vuuno4kse/vuzero4k")
+		]
+		defaultRcList = [
+			("default", 0),
+			("et4000", 13),
+			("et5000", 7),
+			("et6000", 7),
+			("et6500", 11),
+			("et8000", 9),
+			("et13000", 9),
+			("et9000", 5),
+			("et9100", 5),
+			("et9200", 11),
+			("et9500", 11),
+			("et10000", 9),
+			("formuler1", 18),
+			("formuler3", 18),
+			("formuler4", 18),
+			("formuler4turbo", 18),
+			("hd11", 16),
+			("hd51", 16),
+			("hd1100", 16),
+			("hd1200", 16),
+			("hd1265", 16),
+			("hd500c", 16),
+			("hd530c", 16),
+			("vs1000", 16),
+			("vs1500", 16),
+			("hd2400", 19),
+			("triplex", 18),
+			("xp1000", 14),
+			("xp3000", 17),
+			("sh1", 20),
+			("h3", 21),
+			("h5", 21),
+			# ("h7", 21),  # Old model.
+			("i55", 22),
+			("bre2ze4k", 23),
+			("e4hd", 24),
+			# ("h9", 25),  # Old model.
+			("i55plus", 25),
+			("hzero", 25),
+			("h8", 25),
+			("protek4k", 26),
+			("hd61", 26),
 			("hd60", 27),
 			("hd66se", 27),
 			("multibox", 27),
 			("multiboxse", 27),
-			("et7000mini", 16),
-			("et7000", 16),
-			("et7500", 16),
-			("et8500", 16),
-			("sh1", 20),
-			("h3", 21),
-			("h5", 21),
-			("h17", 21),
-			("e4hd", 24),
-			("h8", 25),
-			("h9se", 28),
+			("multiboxpro", 27),
+			("h7", 21),  # New model.
+			("h17", 28),
+			("h8se", 28),
+			("h9", 28),  # New model.
+			("h9se", 28),  # New model.
 			("h9combo", 28),
 			("h9combose", 28),
 			("i55se", 28),
-			("h7", 28),  # new model /old 21
-			("h9", 28),  # new model /old 25
-			("h9twin", 28),
-			("h9twinse", 28),
 			("h10", 28),
-			("h11", 28),
-			("h17", 28),
-			("pulse4k", 30),
-			("pulse4kmini", 30)
+			("h11", 28)
 		]
 
 	def __init__(self, session):
-		Screen.__init__(self, session)
-		self.skinName = ["RemoteControlType", "Setup"]
-		self.setTitle(_("Remote control type setup"))
-
-		self["actions"] = ActionMap(["SetupActions"],
-		{
-			"cancel": self.keyCancel,
-			"save": self.keySave,
-		}, -1)
-
-		self["key_green"] = StaticText(_("Save"))
-		self["key_red"] = StaticText(_("Cancel"))
-
-		self.list = []
-		ConfigListScreen.__init__(self, self.list, session=self.session)
-
-		rctype = config.plugins.remotecontroltype.rctype.value
-		self.rctype = ConfigSelection(choices=self.rcList, default=str(rctype))
-		self.list.append((_("Remote control type"), self.rctype))
-		self["config"].list = self.list
-
+		self.rctype = None
 		self.defaultRcType = 0
 		self.getDefaultRcType()
+		Setup.__init__(self, session, None)
+		self.setTitle(_("Setup InputDevice"))
+
+	def createSetup(self, appendItems=None, prependItems=None):
+		settingsList = []
+		if self.rctype is None:
+			rctype = config.plugins.remotecontroltype.rctype.value
+			self.rctype = ConfigSelection(choices=self.rcList, default=str(rctype))
+		settingsList.append(getConfigListEntry(_("Remote control type"), self.rctype))
+		self["config"].list = settingsList
+
+	def getBoxTypeCompatible(self):
+		try:
+			with open("/proc/stb/info/boxtype") as fd:
+				boxType = fd.read()
+				return boxType
+		except OSError:
+			pass
+		return "Default"
 
 	def getDefaultRcType(self):
-		self.defaultRcType = BoxInfo.getItem("rctype")
+		self.defaultRcType = 0
+		for boxType in (BoxInfo.getItem("machinebuild"), self.getBoxTypeCompatible().strip()):
+			# Prefer the full model name before checking legacy model aliases.
+			self.defaultRcType = next((x[1] for x in self.defaultRcList if x[0] == boxType), 0)
+			if self.defaultRcType == 0:
+				self.defaultRcType = next((x[1] for x in self.defaultRcList if x[0] in boxType), 0)
+			if self.defaultRcType:
+				break
 		if self.defaultRcType == 0:
 			self.defaultRcType = iRcTypeControl.readRcType()
 

@@ -6,7 +6,7 @@ from enigma import eActionMap, eTimer
 
 from keyids import KEYIDNAMES, KEYIDS
 from Components.ActionMap import ActionMap, HelpableActionMap, queryKeyBinding
-from Components.config import config, ConfigInteger
+from Components.config import config
 from Components.InputDevice import remoteControl
 from Components.Label import Label
 from Components.Pixmap import MovingPixmap, Pixmap
@@ -16,8 +16,6 @@ from Components.Sources.StaticText import StaticText
 from Screens.Screen import Screen
 from Tools.Directories import fileReadXML
 from Tools.LoadPixmap import LoadPixmap
-
-config.misc.rcused = ConfigInteger(default=1)
 
 
 class ShowRemoteControl:
@@ -59,7 +57,7 @@ class ShowRemoteControl:
 			result = time
 			if self.pixmaps:
 				dist = ((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5
-				slide = int(round(dist / self.pixmaps[-1].activeYPos * float(time)))
+				slide = int(round(dist / self.pixmaps[-1].activeYPos * time))
 				result = slide if slide > 0 else 1
 			return result
 
@@ -503,14 +501,14 @@ class XMLHelp(Screen):
 		self["detailtext"] = ScrollLabel()
 		self["actions"] = HelpableActionMap(self, ["CancelActions", "ColorActions", "NavigationActions"], {
 			"cancel": (self.close, _("Close the documentation screen")),
-			"top": (self["detailtext"].goTop, _("Move to first line / screen")),
+			"top": (self["detailtext"].goTop, _("Move to the first line / screen")),
 			"pageUp": (self["detailtext"].goPageUp, _("Move up a screen")),
 			"up": (self["detailtext"].goLineUp, _("Move up a line")),
 			"first": (self.firstPage, _("Go to the first page of documentation")),
 			"last": (self.lastPage, _("Go to the last page of documentation")),
 			"down": (self["detailtext"].goLineDown, _("Move down a line")),
 			"pageDown": (self["detailtext"].goPageDown, _("Move down a screen")),
-			"bottom": (self["detailtext"].goBottom, _("Move to last line / screen")),
+			"bottom": (self["detailtext"].goBottom, _("Move to the last line / screen")),
 			"yellow": (self.prevPage, _("Go to the previous page of documentation")),
 			"left": (self.prevPage, _("Go to the previous page of documentation")),
 			"blue": (self.nextPage, _("Go to the next page of documentation")),

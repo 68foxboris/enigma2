@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-from Components.config import ConfigSubsection, config
 from os.path import basename, isdir, join, normpath
-
-config.plugins = ConfigSubsection()
 
 
 class PluginDescriptor:

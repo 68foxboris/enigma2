@@ -35,8 +35,6 @@ config.misc.videowizardenabled = ConfigBoolean(default=True)
 config.misc.wizardLanguageEnabled = ConfigBoolean(default=True)
 config.misc.do_overscanwizard = ConfigBoolean(default=OverscanWizard and config.skin.primary_skin.value == "PLi-FullHD/skin.xml")
 
-MODEL = BoxInfo.getItem("model")
-
 MODULE_NAME = __name__.split(".")[-1]
 
 
@@ -57,13 +55,10 @@ class WizardStart(Wizard, ShowRemoteControl):
 
 	def markDone(self):
 		# All boxes use the same remote control setting except the dm8000, which needs its own.
-		if MODEL in ("dm8000"):
-			config.misc.rcused.value = 0
-		else:
-			config.misc.rcused.value = 1
+		config.misc.rcused.value = 0 if BoxInfo.getItem("machinebuild") == 'dm8000' else 1
 		config.misc.rcused.save()
+		config.misc.firstrun.value = False
 
-		config.misc.firstrun.value = 0
 		config.misc.firstrun.save()
 		configfile.save()
 

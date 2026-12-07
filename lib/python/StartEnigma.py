@@ -706,6 +706,7 @@ enigma.eProfileWrite("AutoRunPlugins")
 from Components.PluginComponent import plugins
 
 enigma.eProfileWrite("WizardStart")
+config.misc.rcused = ConfigInteger(default=1)
 from Screens.WizardStart import *
 from Tools.BoundFunction import boundFunction
 from Plugins.Plugin import PluginDescriptor

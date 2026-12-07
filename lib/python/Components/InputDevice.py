@@ -55,7 +55,7 @@ class InputDevices:
 					"configuredName": None
 				}
 
-				if BoxInfo.getItem("machinebuild") in {"gtcombo", "gtxcombo"} and self.name == "meson-ir":
+				if BoxInfo.getItem("GTMediaCombo") and self.name == "meson-ir":
 					self.devices[device].update(defaultRepeat=70, defaultDelay=300)
 					self.setDeviceDefaults(device)
 
@@ -412,7 +412,7 @@ iInputDevices = inputDevices  # Deprecated support old plugins.
 
 class RcTypeControl():
 	def __init__(self):
-		if exists("/proc/stb/ir/rc/type"):
+		if exists("/proc/stb/ir/rc/type") and BoxInfo.getItem("brand") not in ("gigablue", "odin", "ini", "entwopia", "tripledot"):
 			self.isSupported = True
 
 			if config.plugins.remotecontroltype.rctype.value != 0:
@@ -422,6 +422,15 @@ class RcTypeControl():
 
 	def multipleRcSupported(self):
 		return self.isSupported
+
+	def readRcType(self):
+		rcType = 0
+		if self.isSupported:
+			try:
+				rcType = int(fileReadLine("/proc/stb/ir/rc/type", "0", source=MODULE_NAME))
+			except ValueError:
+				pass
+		return rcType
 
 	def writeRcType(self, rctype):
 		fd = open("/proc/stb/ir/rc/type", "w")
