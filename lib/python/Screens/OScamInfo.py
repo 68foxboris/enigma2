@@ -1,18 +1,16 @@
-# -*- coding: utf-8 -*-
 # PYTHON IMPORTS
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+from ipaddress import ip_address
 from json import loads
 from os.path import exists
-from re import compile
-from twisted.internet.reactor import callFromThread, callInThread
-from ssl import create_default_context, _create_unverified_context as SkipCertificateVerification
-from urllib.parse import unquote
-from urllib.request import build_opener, HTTPDigestAuthHandler, HTTPHandler, HTTPSHandler, HTTPPasswordMgrWithDefaultRealm, Request
-from time import time
 from pathlib import Path
-from xml.etree.ElementTree import XML, ParseError
-from ipaddress import ip_address
-from socket import getaddrinfo, gaierror, gethostname
+from socket import gaierror, getaddrinfo, gethostname
+from ssl import _create_unverified_context as SkipCertificateVerification, create_default_context
+from time import time
+from urllib.parse import unquote
+from urllib.request import HTTPDigestAuthHandler, HTTPHandler, HTTPPasswordMgrWithDefaultRealm, HTTPSHandler, Request, build_opener
+from xml.etree.ElementTree import ParseError, XML
+from twisted.internet.reactor import callFromThread, callInThread
 
 from enigma import eTimer
 
@@ -1148,7 +1146,6 @@ class OSCamInfoSetup(Setup):
 	def __init__(self, session):
 		self.status = None
 		self.oldIP = config.oscaminfo.ip.value
-		self.hostValidator = compile(r"(\d*[a-zA-Z]+[\.]*\d*)+$")
 		Setup.__init__(self, session, setup="OSCamInfoSetup")
 
 	def selectionChanged(self):
@@ -1161,12 +1158,13 @@ class OSCamInfoSetup(Setup):
 
 	def validate(self):
 		footnote = None
-		if self.getCurrentItem() == config.oscaminfo.ip and self.oldIP != config.oscaminfo.ip.value:
-			try:
-				if not self.hostValidator.match(config.oscaminfo.ip.value):
-					ip_address(config.oscaminfo.ip.value)
-			except ValueError:
-				footnote = _("IP address is invalid!")
+		value = config.oscaminfo.ip.value
+		if self.getCurrentItem() == config.oscaminfo.ip and self.oldIP != value:
+			if not (all(x.isalnum() or x in ".-" for x in value) and any(x.isalpha() for x in value)):  # Not a hostname, so it must be an IP address.
+				try:
+					ip_address(value)
+				except ValueError:
+					footnote = _("IP address is invalid!")
 			self.setFootnote(footnote)
 			self.status = footnote
 
