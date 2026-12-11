@@ -1,4 +1,4 @@
-from os import listdir
+from os import scandir
 from os.path import exists, getmtime, getsize, isdir, join, normpath
 from re import sub
 
@@ -64,11 +64,10 @@ def onMountpointAdded(mountpoint):
 	try:
 		path = join(mountpoint, "picon", "")
 		if isdir(path) and path not in searchPaths:
-			for fn in listdir(path):
-				if fn.endswith(".png"):
+			with scandir(path) as entries:
+				if any(entry.name.endswith((".png", ".svg")) for entry in entries):
 					print(f"[Picon] adding path: {path}")
 					searchPaths.append(path)
-					break
 	except Exception as err:
 		print(f"[Picon] Failed to investigate {mountpoint}:{str(err)}")
 
