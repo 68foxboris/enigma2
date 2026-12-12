@@ -3659,6 +3659,9 @@ msgstr "Слепое сканирование"
 msgid "Blindscan terrestrial (if possible)"
 msgstr "Наземное слепое сканирование (по возможности)"
 
+msgid "Blink the power LED while recording"
+msgstr "Во время записи светодиодный индикатор питания мигает"
+
 msgid "Blinking REC"
 msgstr "Мигающий значок записи REC"
 
@@ -4538,6 +4541,10 @@ msgstr ""
 
 msgid "Channel"
 msgstr "Канал"
+
+#, python-format
+msgid "Channel %d is not a valid channel!"
+msgstr "Канал %d — недопустимый канал!"
 
 msgid "Channel +/- button mode"
 msgstr "Кнопки Channel +/-"
@@ -6016,6 +6023,9 @@ msgstr "Запись невозможна - недействительный с�
 msgid "Could not save configuration file %s!"
 msgstr "Не удалось сохранить файл конфигурации %s!"
 
+msgid "Could not save the channel list. Check the free space in internal storage."
+msgstr "Не удалось сохранить список каналов. Проверьте наличие свободного места во внутренней памяти."
+
 msgid ""
 "Could not verify the saved Wi-Fi network.\n"
 "\n"
@@ -6197,6 +6207,10 @@ msgstr "Текущая частота процессора, другие ядр�
 msgid "Current CPU cores 0 and 1 Voltage: %s V"
 msgstr "Текущие ядра ЦП 0 и 1 Напряжение: %s В"
 
+#, python-format
+msgid "Current CPU frequency: %s MHz"
+msgstr "Текущая частота процессора: %s МГц"
+
 msgid "Current Directory"
 msgstr "Текущий каталог"
 
@@ -6221,6 +6235,9 @@ msgstr "Текущее устройство: "
 
 msgid "Current event EPG"
 msgstr "Текущее событие ТВ-гида"
+
+msgid "Current image (/)"
+msgstr "Текущий имидж (/)"
 
 msgid ""
 "Current event is over.\n"
@@ -6414,6 +6431,9 @@ msgstr "Микшировать DTS в стерео"
 msgid "DTS-HD(HR/MA) downmix"
 msgstr "Микширование DTS-HD(HR/MA)"
 
+msgid "DTS Digital Surround (DTS Core)"
+msgstr "DTS Digital Surround (ядро DTS)"
+
 msgid "DTS/DTS-HD HR/DTS-HD MA/DTS:X"
 msgstr "DTS/DTS-HD HR/DTS-HD MA/DTS:X"
 
@@ -6517,8 +6537,16 @@ msgid "Date/time input"
 msgstr "Ввод даты/времени"
 
 #, python-format
+msgid "Date: %s   Author & Commit: %s"
+msgstr "Дата: %s Автор и коммит: %s"
+
+#, python-format
 msgid "Date: %s   Author: %s"
 msgstr "Дата: %s   Автор: %s"
+
+#, python-format
+msgid "Date: %s   Author: %s   Commit by: %s"
+msgstr "Дата: %s   Автор: %s   Коммит выполнил: %s"
 
 msgid "Day Date Month Year"
 msgstr "День Дата Месяц Год"
@@ -8175,6 +8203,9 @@ msgstr "Включить NFSv4"
 msgid "Enable"
 msgstr "Включить"
 
+msgid "Enable SoftCSA"
+msgstr "Включить SoftCSA"
+
 #, python-format
 msgid "Enable %s pro:"
 msgstr "Включить %s pro:"
@@ -8287,6 +8318,9 @@ msgstr "Включите функцию мигания для некоторых
 
 msgid "Enable blinking rec symbol on the LCD Display."
 msgstr "Включить мигание значка на дисплее во время записи."
+
+msgid "Enable blinking of the power LED during recordings."
+msgstr "Включить мигание индикатора питания во время записи."
 
 msgid "Enable bluetooth audio"
 msgstr "Включить BT-аудио"
@@ -11157,6 +11191,9 @@ msgstr "Встроенная флеш-память:  %s %s "
 msgid "Internal flash: %s %s as USB Recovery"
 msgstr "Встроенная флеш-память: %s %s как USB-устройство для восстановления системы"
 
+msgid "Internal flash allows up to 8,000 files and 10 MiB per picon package. Select a disk or SD card in Plugin Browser settings for larger packages."
+msgstr "Во внутреннюю флеш-память можно записать до 8000 файлов; размер одного пакета пиконов (picon package) ограничен 10 МБ. Для размещения более крупных пакетов выберите в настройках Plugin Browser другой диск или SD-карту."
+
 msgid "Internal hdd only"
 msgstr "Только внутренний жёсткий диск"
 
@@ -12098,6 +12135,9 @@ msgstr "Макс вниз -"
 msgid "Maxdown: "
 msgstr "Макс вниз "
 
+msgid "Maximum CPU frequency"
+msgstr "Максимальная частота процессора"
+
 msgid "Maximum minutes to jump %d !"
 msgstr "Максимум минут для перехода %d !"
 
@@ -12237,6 +12277,9 @@ msgstr "МиниТВ с OSD"
 #, python-format
 msgid "Minimum age %d years"
 msgstr "Минимальный возраст %d лет"
+
+msgid "Minimum CPU frequency"
+msgstr "Минимальная частота процессора"
 
 msgid "Minimum send interval"
 msgstr "Минимальный интервал отправки"
@@ -12710,6 +12753,9 @@ msgstr "Мультимедийные пакеты"
 
 msgid "Multimedia"
 msgstr "Мультмедиа"
+
+msgid "Multiple transponders"
+msgstr "Несколько транспондеров"
 
 msgid "Multiple service support"
 msgstr "Поддержка нескольких каналов"
@@ -13376,6 +13422,9 @@ msgstr "Не подключено"
 
 msgid "Not Defined"
 msgstr "Не определен"
+
+msgid "Not enough free space to install the channel list. Please free up space and try again."
+msgstr "Недостаточно свободного места для установки списка каналов. Освободите место и попробуйте снова."
 
 msgid "Not Installed"
 msgstr "Не установлено"
@@ -16881,6 +16930,9 @@ msgstr "Похоже, у вашего ресивера проблема с пр�
 msgid "Select"
 msgstr "Выбрать"
 
+msgid "Select a connected disk or SD card for the picons."
+msgstr "Выберите подключенный диск или SD-карту для размещения пиконов."
+
 msgid "Select a device to create multiboot slots"
 msgstr "Выберите устройство для создания мультизагрузочных слотов"
 
@@ -17280,6 +17332,9 @@ msgstr "Выберите текущую выделенную локаль/язы
 
 msgid "Select the currently highlighted service"
 msgstr "Выберите текущий выделенный канал"
+
+msgid "Select the lowest frequency these CPU cores may run at."
+msgstr "Выберите минимальную частоту, на которой могут работать эти процессорные ядра."
 
 msgid "Select the currently highlighted service and exit"
 msgstr "Выберите выделенную в данный момент услугу и выйдите"
@@ -20850,11 +20905,26 @@ msgstr ""
 msgid "The password can not be blank!"
 msgstr "Пароль не может быть пустым!"
 
+msgid "The picon destination has too few free file entries (inodes). Select a smaller picon package or another storage device."
+msgstr "В целевом месте для пиконов (picons) осталось слишком мало свободных записей о файлах (иннодов). Выберите пакет пиконов меньшего размера или другое устройство хранения данных."
+
+msgid "The picon destination is read-only or does not have enough free space."
+msgstr "Целевое расположение для пиконов доступно только для чтения или на нём недостаточно свободного места."
+
+msgid "The picon destination must be outside the existing picon directory."
+msgstr "Целевое расположение для пиконов должно находиться за пределами существующей директории пиконов."
+
+msgid "The picon package could not be installed. Check the install location, free space and available file entries (inodes) on the image and the destination."
+msgstr "Не удалось установить пакет пиконов (picon). Проверьте путь установки, наличие свободного места, а также доступное количество записей о файлах (иннодов) в образе системы и в целевом месте установки."
+
 msgid "The path %s already exists."
 msgstr "Этот путь %s уже существует."
 
 msgid "The results have been written to %s"
 msgstr "Результаты были записаны в %s"
+
+msgid "The running image slot could not be identified. Nothing was flashed."
+msgstr "Не удалось определить слот для запускаемого образа. Запись в память (прошивка) не была выполнена."
 
 msgid "The saved PIN was cleared."
 msgstr "Сохраненный пин-код был сброшен."
@@ -22109,6 +22179,10 @@ msgstr "UltraDNS Public (защита от угроз)"
 
 msgid "UltraDNS Public (Unfiltered)"
 msgstr "UltraDNS Public (без фильтрации)"
+
+#, python-format
+msgid "Unable to access '%s'."
+msgstr "Не удалось получить доступ к «%s»."
 
 msgid "Unable to backup settings as the AutoBackup plugin is missing, do you want to continue?"
 msgstr "Не удалось выполнить бекап настроек, так как не найден плагин 'AutoBackup', Вы хотите продолжить?"
@@ -23420,6 +23494,9 @@ msgstr "Если этот адаптер Wi-Fi включен, он остает
 
 msgid "When enabled, this adapter will be initialized and activated at boot time."
 msgstr "При включении этот адаптер будет инициализирован и активирован при загрузке системы."
+
+msgid "When enabled, turn on the software descrambling of CSA-ALT services."
+msgstr "При включении активируется программная дескремблирование сервисов CSA-ALT."
 
 msgid "When enabled you can control the volume with the arrow buttons instead of getting the channel selection list"
 msgstr "Если включено,то вы можете регулировать управление громкостью на кнопках (лево/право, вверх/вниз) около кнопки OK, вместо списка выбора каналов"
