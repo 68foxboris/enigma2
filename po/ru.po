@@ -1008,6 +1008,10 @@ msgid "%d of %d feeds completed; failed feed bouquets were kept"
 msgstr "Завершено обновление %d из %d лент; ленты, обновление которых не удалось, были сохранены"
 
 #, python-format
+msgid "%d of %d selected movies are being recorded."
+msgstr "Записывается %d из %d выбранных фильмов."
+
+#, python-format
 msgid "%d package found."
 msgid_plural "%d packages found."
 msgstr[0] "Найден %d пакет."
@@ -1802,6 +1806,12 @@ msgstr "Идёт проверка обновления в фоновом реж�
 msgid "A backup is now being created."
 msgstr "Сейчас создается резервная копия."
 
+msgid "A control word arrived too late, playback cannot be delayed further"
+msgstr "Управляющее слово поступило слишком поздно, воспроизведение больше нельзя задерживать"
+
+msgid "A control word arrived too late, playback is now delayed further"
+msgstr "Управляющее слово поступило слишком поздно, воспроизведение теперь задерживается ещё сильнее"
+
 #, python-format
 msgid "A crash log was %s created in '%s'"
 msgstr "Журнал сбоев был создан %s в '%s'"
@@ -2510,9 +2520,6 @@ msgstr "После переключения"
 
 msgid "Aggregate data only"
 msgstr "Только сводные данные"
-
-msgid "Aggressive"
-msgstr "Агрессивный"
 
 msgid "Akan"
 msgstr "Акан"
@@ -3355,8 +3362,8 @@ msgstr "Синяя, долгая"
 msgid "BLUE switch: BLUE/BLUE long"
 msgstr "Синяя кнопка (короткое/долгое)"
 
-msgid "Back"
-msgstr "Назад"
+msgid "Back / Clear movie selection"
+msgstr "Назад / Очистить выбор фильма"
 
 msgid "BSSID"
 msgstr "BSSID"
@@ -4133,6 +4140,9 @@ msgstr "Вход C/T"
 
 msgid "C/T input switching"
 msgstr "Входное переключение C/T"
+
+msgid "CW delay compensation"
+msgstr "компенсация задержки CW"
 
 msgid "Cable"
 msgstr "Кабельное"
@@ -5236,6 +5246,9 @@ msgstr "Сборка от"
 
 msgid "Compact flash"
 msgstr "Компакт-флэш"
+
+msgid "Compensates for descrambling keys (CW) that arrive too late by delaying playback. 'Automatic' starts at a tenth of a second and raises the delay when a key came too late, up to five seconds. A fixed value delays every channel switch by that much instead. Takes effect with the next channel switch."
+msgstr "Компенсирует задержку поступления ключей для дескремблирования (CW) путем откладывания начала воспроизведения. В режиме «Автоматически» задержка изначально составляет одну десятую секунды и увеличивается (вплоть до пяти секунд), если ключ поступил с опозданием. При выборе фиксированного значения каждое переключение канала будет сопровождаться задержкой заданной длительности. Настройки вступают в силу при следующем переключении канала."
 
 msgid "Compiled by: "
 msgstr "Сборка от: "
@@ -6744,14 +6757,8 @@ msgstr "Формат времени лога отладки *"
 msgid "Debug to file"
 msgstr "Отладка в файл"
 
-msgid "Decoder release strategy"
-msgstr "Стратегия выпуска декодера"
-
 msgid "Decoder start delay"
 msgstr "Задержка запуска декодера"
-
-msgid "Decoder start timeout"
-msgstr "Таймаут запуска декодера"
 
 msgid "Deep Standby LED"
 msgstr "LED в глубоком режиме ожидания"
@@ -7016,6 +7023,9 @@ msgstr "Удалить образ"
 
 msgid "Delete Image"
 msgstr "Удалить образ"
+
+msgid "Delete only movies not being recorded"
+msgstr "Удалять только те фильмы, запись которых не ведется"
 
 msgid "Delete only highlighted file"
 msgstr "Удалить только выделенный файл"
@@ -8203,9 +8213,6 @@ msgstr "Включить NFSv4"
 msgid "Enable"
 msgstr "Включить"
 
-msgid "Enable SoftCSA"
-msgstr "Включить SoftCSA"
-
 #, python-format
 msgid "Enable %s pro:"
 msgstr "Включить %s pro:"
@@ -9116,6 +9123,9 @@ msgstr "Выход из медиаплеера"
 
 msgid "Exit mounts setup menu"
 msgstr "Выход из меню настроек"
+
+msgid "Exit Movie Selection / Clear movie selection"
+msgstr "Выход из выбора фильма / Очистить выбор фильма"
 
 msgid "Exit movie list"
 msgstr "Выйти из списока фильмов"
@@ -10533,9 +10543,6 @@ msgstr "Сколько минут Вы хотите добавить к запи
 
 msgid "How many minutes do you want to record?"
 msgstr "Сколько минут Вы хотите записать?"
-
-msgid "How to release the hardware decoder when switching to software descrambling. 'Quick' releases immediately (faster zapping). 'Normal' performs clean shutdown first (more stable on some boxes). 'Aggressive' performs a full descrambler reset between encrypted channels."
-msgstr "Как разблокировать аппаратный декодер при переключении на программное дескремблирование. Режим «Быстрое» разблокирует декодер немедленно (более быстрое переключение). Режим «Обычное» сначала выполняет чистое выключение (более стабильно на некоторых устройствах). Режим «Агрессивное» выполняет полную перезагрузку дескремблера между зашифрованными каналами."
 
 msgid ""
 "How would you like to modify the movie?\n"
@@ -12155,9 +12162,6 @@ msgstr "Может быть причина этого, что сейчас ид�
 
 msgid "Maximum space used (MB):"
 msgstr "Максимальный используемый размер (МБ):"
-
-msgid "Maximum time to wait for the first descrambling key (CW) before starting the decoder. 'Disabled' starts the decoder immediately without waiting."
-msgstr "Максимальное время ожидания первого дешифрирующего ключа (CW) перед запуском декодера. В режиме «Отключено» декодер запускается немедленно, без ожидания."
 
 msgid "Mayotte"
 msgstr "Mayotte"
@@ -13929,6 +13933,9 @@ msgstr "Пакеты OpenPLi"
 
 msgid "OpenViX Packages"
 msgstr "Пакеты OpenViX"
+
+msgid "Open selected movie or series / Mark or unmark movie"
+msgstr "Открыть выбранный фильм или сериал / Отметить фильм или снять отметку"
 
 msgid "Opening network adapter configuration..."
 msgstr "Открытие настроек сетевого адаптера..."
@@ -17243,9 +17250,6 @@ msgstr "Выберите, как быстро тарелка должна пер
 msgid "Select how the arrow ('UP', 'DOWN', 'LEFT', and 'RIGHT') buttons will act during seek actions."
 msgstr "Выберите, как будут действовать кнопки со стрелками («ВВЕРХ», «ВНИЗ», «ВЛЕВО» и «ВПРАВО») во время поиска."
 
-msgid "Select how the descrambled data stream is processed. 'Automatic' uses asynchronous writes (lower CPU usage) with automatic fallback to synchronous if kernel AIO is not supported. 'Synchronous' forces blocking writes (stable, most compatible)."
-msgstr "Выберите способ обработки дешифрованного потока данных. «Автоматический» использует асинхронную запись (меньшее использование ЦП) с автоматическим переключением на синхронную, если AIO ядра не поддерживается. «Синхронный» принудительно выполняет блокирующую запись (стабильный, наиболее совместимый режим)."
-
 msgid "Select how the number buttons will act during seek actions."
 msgstr "Выберите, как будут действовать цифровые кнопки во время поиска."
 
@@ -17276,8 +17280,8 @@ msgstr "Выбор локали"
 msgid "Select location"
 msgstr "Выбор расположения"
 
-msgid "Select movie"
-msgstr "Выберите фильм"
+msgid "Select movie / Mark or unmark movie"
+msgstr "Выбрать фильм / Отметить или снять отметку с фильма"
 
 msgid "Select path for logfile"
 msgstr "Выбор пути для файла лога"
@@ -18559,6 +18563,9 @@ msgstr "Показывать сообщения CI"
 msgid "Show Clients"
 msgstr "Показать клиентов"
 
+msgid "Show CW notifications"
+msgstr "Показывать уведомления CW"
+
 msgid "Show Default Backup Files"
 msgstr "Показать файлы резервных копий по умолчанию"
 
@@ -18672,6 +18679,9 @@ msgstr "Показать PIP"
 
 msgid "Show Readers/Proxies"
 msgstr "Показать Ридеры/Прокси"
+
+msgid "Shows a short message on screen when a descrambling key (CW) arrives too late or does not open the channel. The details are always written to the debug log."
+msgstr "При поступлении ключа для дескремблирования (CW) с опозданием или в случае, если он не позволяет открыть канал, на экране отображается короткое сообщение. Подробная информация при этом всегда записывается в отладочный лог."
 
 msgid "Show results"
 msgstr "Показать результаты"
@@ -19918,6 +19928,9 @@ msgstr "Начать с самого начала"
 msgid "Start instant recording?"
 msgstr "Начать мгновенную запись?"
 
+msgid "Start or end multi selection"
+msgstr "Начать или завершить множественный выбор"
+
 msgid "Start offline decode"
 msgstr "Запуск оффлайн декодирования"
 
@@ -20491,9 +20504,6 @@ msgstr "Синхронизировать NTP каждые x минут"
 msgid "Sync failure moving back to origin !"
 msgstr "Сбой синхронизации,возврат к оригиналу!"
 
-msgid "Synchronous"
-msgstr "Синхронный"
-
 msgid "Sync mode"
 msgstr "Режим синхронизации"
 
@@ -20811,6 +20821,9 @@ msgstr "Введенные вами пин-коды разные."
 
 msgid "The command to wake from standby will be sent multiple times."
 msgstr "Команда на выход из режима ожидания будет отправлена несколько раз."
+
+msgid "The control word received does not open this channel"
+msgstr "Полученное управляющее слово не открывает этот канал"
 
 msgid ""
 "The TMBD plugin is not installed!\n"
@@ -23170,6 +23183,9 @@ msgstr "Ожидание монтирования"
 msgid "Waiting for partition"
 msgstr "Ожидание раздела"
 
+msgid "Waiting for recording to stop..."
+msgstr "Ожидание завершения записи..."
+
 msgid "Waiting for IP address..."
 msgstr "Ожидание IP-адреса..."
 
@@ -23494,9 +23510,6 @@ msgstr "Если этот адаптер Wi-Fi включен, он остает
 
 msgid "When enabled, this adapter will be initialized and activated at boot time."
 msgstr "При включении этот адаптер будет инициализирован и активирован при загрузке системы."
-
-msgid "When enabled, turn on the software descrambling of CSA-ALT services."
-msgstr "При включении активируется программная дескремблирование сервисов CSA-ALT."
 
 msgid "When enabled you can control the volume with the arrow buttons instead of getting the channel selection list"
 msgstr "Если включено,то вы можете регулировать управление громкостью на кнопках (лево/право, вверх/вниз) около кнопки OK, вместо списка выбора каналов"
