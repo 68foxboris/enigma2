@@ -1389,6 +1389,7 @@ int eDVBVideo::getGamma()
 		{
 			const int driver_gamma = read_driver_gamma();
 			if (driver_gamma >= 0)
+				m_gamma = driver_gamma;
 		}
 	}
 	return m_gamma;
