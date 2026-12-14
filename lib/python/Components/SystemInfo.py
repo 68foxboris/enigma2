@@ -390,15 +390,16 @@ MACHINEBUILD = BoxInfo.getItem("machinebuild")
 
 BoxInfo.setItem("DreamOneTwo", MODEL in {"dreamone", "dreamtwo"})
 BoxInfo.setItem("GTMediaCombo", MACHINEBUILD in {"gtcombo", "gtxcombo"})
+BoxInfo.setItem("AmlogicSM1", SOC_FAMILY == "amlogic-sm1")
 
 
 def getBoxDisplayName():  # This function returns a tuple like ("BRANDNAME", "BOXNAME")
 	return (DISPLAYBRAND, DISPLAYMODEL)
 
+
 # Parse the boot commandline.
 cmdline = fileReadLine("/proc/cmdline", source=MODULE_NAME)
 cmdline = {k: v.strip('"') for k, v in findall(r'(\S+)=(".*?"|\S+)', cmdline)}
-
 
 def getDemodVersion():
 	version = None
@@ -408,7 +409,7 @@ def getDemodVersion():
 
 
 def getNumVideoDecoders():
-	if BoxInfo.getItem("GTMediaCombo") and exists("/dev/amstream_vframe"):
+	if BoxInfo.getItem("AmlogicSM1") and exists("/dev/amstream_vframe"):
 		return 2 if exists("/sys/class/video/axis_pip") else 1
 	numVideoDecoders = 0
 	while fileExists(f"/dev/dvb/adapter0/video{numVideoDecoders}", "f"):

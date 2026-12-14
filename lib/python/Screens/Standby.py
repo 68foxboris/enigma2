@@ -248,7 +248,7 @@ class StandbyScreen(Screen):
 		self.session.isStandby = True
 		self.session.screen["Standby"].boolean = True
 		config.misc.standbyCounter.value += 1
-		if BoxInfo.getItem("AmlogicFamily") and not BoxInfo.getItem("GTMediaCombo"):
+		if BoxInfo.getItem("AmlogicFamily") and not BoxInfo.getItem("AmlogicSM1"):
 			try:
 				open("/proc/stb/lcd/oled_brightness", "w").write("0")
 			except OSError:

@@ -585,6 +585,11 @@ AC_ARG_WITH(amlogic,
 	[[with_amlogic=no]]
 )
 
+if test x"$with_amlogic" = xyes; then
+	AC_DEFINE(HAVE_AMLOGIC_HDMI, 1, [Use the Amlogic HDMI mode and EDID interfaces])
+	AC_DEFINE(HAVE_AMLOGIC_FBDEV, 1, [Synchronize the fbdev draw and display pages])
+fi
+
 AC_ARG_WITH([egl],
   AS_HELP_STRING([--with-egl], [enable EGL/GLES2/GLES3 backend]),
   [],
@@ -798,8 +803,8 @@ AC_SUBST([VUPL_LIBS])
 AC_SUBST([V3DPLATFORM_CFLAGS])
 AC_SUBST([V3DPLATFORM_LIBS])
 
-AM_CONDITIONAL(AML_DVB_AV, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtcombo -o "$BOXTYPE" = gtxcombo)
-AM_CONDITIONAL(AML_SYSTEM_PLUGINS, test "$BOXTYPE" = dms922x -o "$BOXTYPE" = gtcombo -o "$BOXTYPE" = gtxcombo)
+AM_CONDITIONAL(AML_DVB_AV, test "$BOXTYPE" = dms922x -o x"$with_amlogic" = xyes)
+AM_CONDITIONAL(AML_SYSTEM_PLUGINS, test "$BOXTYPE" = dms922x -o x"$with_amlogic" = xyes)
 
 AC_ARG_WITH([wayland-egl],
   AS_HELP_STRING([--with-wayland-egl], [support Wayland surfaces in the SDL host window]),
