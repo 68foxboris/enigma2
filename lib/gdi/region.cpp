@@ -2,6 +2,7 @@
 #include <lib/gdi/epoint.h>
 #include <lib/gdi/region.h>
 #include <lib/base/eerror.h>
+#include <algorithm>
 
 #undef max
 #define max(a,b)  ((a) > (b) ? (a) : (b))
@@ -40,7 +41,7 @@ gRegion::~gRegion()
 
 int gRegion::do_coalesce(int prevStart, unsigned int curStart)
 {
-		// Figure out how many rectangles are in the band.
+	// Figure out how many rectangles are in the band.
 	unsigned int numRects = curStart - prevStart;
 	ASSERT(numRects == rects.size() - curStart);
 	if (!numRects)
@@ -48,35 +49,35 @@ int gRegion::do_coalesce(int prevStart, unsigned int curStart)
 	std::vector<eRect>::iterator prevBox = rects.begin() + prevStart;
 	std::vector<eRect>::const_iterator  curBox = rects.begin() + curStart;
 
-		// The bands may only be coalesced if the bottom of the previous
-		// matches the top scanline of the current.
+	// The bands may only be coalesced if the bottom of the previous
+	// matches the top scanline of the current.
 	if (prevBox->y2 != curBox->y1)
 		return curStart;
 
-		// Make sure the bands have boxes in the same places. This
-		// assumes that boxes have been added in such a way that they
-		// cover the most area possible. I.e. two boxes in a band must
-		// have some horizontal space between them.
+	// Make sure the bands have boxes in the same places. This
+	// assumes that boxes have been added in such a way that they
+	// cover the most area possible. I.e. two boxes in a band must
+	// have some horizontal space between them.
 
 	int y2 = curBox->y2;
 
 	do {
 		if ((prevBox->x1 != curBox->x1) || (prevBox->x2 != curBox->x2))
 			return curStart;
-		prevBox++;
-		curBox++;
-		numRects--;
+		++prevBox;
+		++curBox;
+		--numRects;
 	} while ( numRects );
 
-		// The bands may be merged, so set the bottom y of each box
-		// in the previous band to the bottom y of the current band.
+	// The bands may be merged, so set the bottom y of each box
+	// in the previous band to the bottom y of the current band.
 	numRects = curStart - prevStart;
-	rects.resize(rects.size() - numRects);
 	do {
-		prevBox--;
+		--prevBox;
 		prevBox->y2 = y2;
 		numRects--;
 	} while (numRects);
+	rects.resize(rects.size() - (curStart - prevStart));
 	return prevStart;
 }
 
@@ -90,7 +91,7 @@ void gRegion::appendNonO(std::vector<eRect>::const_iterator r,
 	do {
 		ASSERT(r->x1 < r->x2);
 		rects.push_back(eRect(r->x1, y1, r->x2 - r->x1, y2 - y1));
-		r++;
+		++r;
 	} while (r != rEnd);
 }
 
@@ -114,9 +115,9 @@ void gRegion::intersectO(
 		if (x1 < x2)
 			rects.push_back(eRect(x1, y1, x2 - x1, y2 - y1));
 		if (r1->x2 == x2)
-			r1++;
+			++r1;
 		if (r2->x2 == x2)
-			r2++;
+			++r2;
 	} while ( (r1 != r1End) && (r2 != r2End));
 }
 
@@ -186,7 +187,7 @@ void gRegion::subtractO(
 		x1 = r->x1;                                             \
 		x2 = r->x2;                                             \
 	}                                                         \
-	r++;                                                      \
+	++r;                                                      \
 }
 
 void gRegion::mergeO(
@@ -352,8 +353,41 @@ void gRegion::intersect(const gRegion &r1, const gRegion &r2)
 	regionOp(r1, r2, OP_INTERSECT, overlap);
 }
 
-void gRegion::subtract(const gRegion &r1, const gRegion &r2)
+static void removeEmptyRects(gRegion &region)
 {
+	auto &rects = region.rects;
+	auto out = rects.begin();
+	eRect bounds;
+	for (const eRect &rect : rects)
+	{
+		if (rect.empty())
+			continue;
+		*out++ = rect;
+		bounds |= rect;
+	}
+	rects.erase(out, rects.end());
+	region.extends = rects.empty() ? eRect::emptyRect() : bounds;
+}
+
+// Union and subtraction can copy whole bands without clipping each rectangle.
+// Keep the original regions untouched and only allocate a copy for bad input.
+static const gRegion &checkedRegion(const gRegion &region, gRegion &filtered)
+{
+	const auto bad = std::find_if(region.rects.begin(), region.rects.end(), [](const eRect &rect) { return rect.empty(); });
+	if (bad == region.rects.end())
+		return region;
+
+	eWarning("[gRegion] Ignoring empty rectangles in region of %zu, first (%d,%d)-(%d,%d)", region.rects.size(), bad->left(), bad->top(), bad->right(), bad->bottom());
+	filtered = region;
+	removeEmptyRects(filtered);
+	return filtered;
+}
+
+void gRegion::subtract(const gRegion &reg1, const gRegion &reg2)
+{
+	gRegion filtered1, filtered2;
+	const gRegion &r1 = checkedRegion(reg1, filtered1);
+	const gRegion &r2 = checkedRegion(reg2, filtered2);
 	if (r1.rects.empty() || r2.rects.empty())
 	{
 		*this = r1;
@@ -364,8 +398,11 @@ void gRegion::subtract(const gRegion &r1, const gRegion &r2)
 	regionOp(r1, r2, OP_SUBTRACT, overlap);
 }
 
-void gRegion::merge(const gRegion &r1, const gRegion &r2)
+void gRegion::merge(const gRegion &reg1, const gRegion &reg2)
 {
+	gRegion filtered1, filtered2;
+	const gRegion &r1 = checkedRegion(reg1, filtered1);
+	const gRegion &r2 = checkedRegion(reg2, filtered2);
 	if (r1.rects.empty())
 	{
 		*this = r2;
@@ -438,9 +475,13 @@ void gRegion::moveBy(ePoint offset)
 
 void gRegion::scale(int x_n, int x_d, int y_n, int y_d)
 {
-	unsigned int i;
-	for (i=0; i<rects.size(); ++i)
-		rects[i].scale(x_n, x_d, y_n, y_d);
+	if (rects.empty())
+		return; // Preserve invalidRegion() as well as empty regions.
+
+	// Integer scaling can collapse either axis, including an entire outer band.
+	for (eRect &rect : rects)
+		rect.scale(x_n, x_d, y_n, y_d);
+	removeEmptyRects(*this);
 }
 
 bool operator == (const gRegion &r1, const gRegion &r2)
