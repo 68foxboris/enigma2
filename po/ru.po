@@ -1311,6 +1311,10 @@ msgid "%s - %s (%s%d min)"
 msgstr "%s - %s (%s%d мин)"
 
 #, python-format
+msgid "%s (second attempt)"
+msgstr "%s (вторая попытка)"
+
+#, python-format
 msgid "%s - Setup"
 msgstr "%s - Настройка"
 
@@ -3295,6 +3299,9 @@ msgstr "Автоматическое сохранение"
 
 msgid "Automatic scan"
 msgstr "Автоматическое сканирование"
+
+msgid "Automatic frequency correction"
+msgstr "Автоматическая подстройка частоты"
 
 msgid "Automatically start timeshift after"
 msgstr "Автоматический старт таймшифта через"
@@ -7188,6 +7195,9 @@ msgstr "Подключение устройства"
 msgid "Device name:"
 msgstr "Имя устройства:"
 
+msgid "Device tree"
+msgstr "Дерево устройств"
+
 msgid "Devicename:"
 msgstr "Имя устройства:"
 
@@ -8364,6 +8374,9 @@ msgstr "Включить режим клиента"
 
 msgid "Enable debug log *"
 msgstr "Включить журнал отладки *"
+
+msgid "Enable dmxcsa"
+msgstr "Включить dmxcsa"
 
 msgid "Enable EPG event name abbreviation removal"
 msgstr "Включить удаление аббревиатуры названия события ТВ-гида"
@@ -11628,6 +11641,12 @@ msgstr "Латвийский"
 msgid "Layout And Fonts"
 msgstr "Макет и шрифты"
 
+msgid "Learn the USB tuner's frequency offset from a stable DAB+ signal and apply it the next time the tuner starts. Disable this to use a manual offset."
+msgstr "Определите частотное смещение USB-тюнера относительно стабильного сигнала DAB+ и примените его при следующем запуске тюнера. Отключите эту функцию, если хотите задать смещение вручную."
+
+msgid "Learned frequency correction"
+msgstr "Коррекция частоты, полученная в процессе обучения"
+
 msgid "Leave"
 msgstr "Оставлять"
 
@@ -13318,6 +13337,9 @@ msgstr "Хранилища или жёсткие диски не обнаруж�
 msgid "No stream clients"
 msgstr "Нет клиентов стрима"
 
+msgid "No suitable MultiBoot slots are available for flashing."
+msgstr "Для прошивки нет подходящих слотов MultiBoot."
+
 msgid "No tags are set on these movies."
 msgstr "Нет меток для этих фильмов."
 
@@ -13476,6 +13498,9 @@ msgstr "Не запущенно"
 
 msgid "Not tested:"
 msgstr "Без теста:"
+
+msgid "Not yet measured"
+msgstr "Ещё не измерено"
 
 msgid "Not-Associated"
 msgstr "Нет ассоциаций"
@@ -16059,6 +16084,10 @@ msgstr "Заменить символы новой строки в ТВ-гиде
 
 msgid "Replace `- ` in dialogs with colored text per speaker (like teletext subtitles for the hearing impaired)"
 msgstr "Замена `- ` в диалогах цвета текста для говорящего (как субтитры телетекста для людей с нарушениями слуха)."
+
+#, python-format
+msgid "Repository: %s"
+msgstr "Репозиторий: %s"
 
 msgid "Request for physical address report"
 msgstr "Запрос для физического адреса оповещения"
@@ -20942,6 +20971,9 @@ msgstr "Не удалось определить слот для запуска�
 msgid "The saved PIN was cleared."
 msgstr "Сохраненный пин-код был сброшен."
 
+msgid "The selected MultiBoot slot is unavailable. Nothing was flashed."
+msgstr "Выбранный слот MultiBoot недоступен. Прошивка не была выполнена."
+
 msgid "The services/bouquets list is reloaded!"
 msgstr "Список каналов/букетов перезагружен!"
 
@@ -23510,6 +23542,9 @@ msgstr "Если этот адаптер Wi-Fi включен, он остает
 
 msgid "When enabled, this adapter will be initialized and activated at boot time."
 msgstr "При включении этот адаптер будет инициализирован и активирован при загрузке системы."
+
+msgid "When enabled, turn on the software descrambling of CSA-ALT services. Takes effect with the next channel switch."
+msgstr "При включении активируется программная дескремблирование сервисов CSA-ALT. Вступает в силу при следующем переключении канала."
 
 msgid "When enabled you can control the volume with the arrow buttons instead of getting the channel selection list"
 msgstr "Если включено,то вы можете регулировать управление громкостью на кнопках (лево/право, вверх/вниз) около кнопки OK, вместо списка выбора каналов"
