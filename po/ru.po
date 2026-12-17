@@ -5254,9 +5254,6 @@ msgstr "Сборка от"
 msgid "Compact flash"
 msgstr "Компакт-флэш"
 
-msgid "Compensates for descrambling keys (CW) that arrive too late by delaying playback. 'Automatic' starts at a tenth of a second and raises the delay when a key came too late, up to five seconds. A fixed value delays every channel switch by that much instead. Takes effect with the next channel switch."
-msgstr "Компенсирует задержку поступления ключей для дескремблирования (CW) путем откладывания начала воспроизведения. В режиме «Автоматически» задержка изначально составляет одну десятую секунды и увеличивается (вплоть до пяти секунд), если ключ поступил с опозданием. При выборе фиксированного значения каждое переключение канала будет сопровождаться задержкой заданной длительности. Настройки вступают в силу при следующем переключении канала."
-
 msgid "Compiled by: "
 msgstr "Сборка от: "
 
@@ -6939,6 +6936,9 @@ msgstr "Задержка прокрутки в миллисекундах меж
 
 msgid "Delay:"
 msgstr "Задержка:"
+
+msgid "Delays playback so that late descrambling keys (CWs) do not cause dropouts. 'Automatic' increases the delay when needed; a fixed value sets the starting point. Applies from the next channel change."
+msgstr "Задерживает воспроизведение, чтобы ключи дескремблирования (CW), поступающие с опозданием, не приводили к прерываниям сигнала. При выборе значения «Автоматически» задержка увеличивается по мере необходимости; фиксированное значение задает начальную величину задержки. Настройка вступает в силу при следующем переключении канала."
 
 #, python-format
 msgid "Delay: %s"
