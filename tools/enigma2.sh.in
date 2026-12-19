@@ -270,12 +270,12 @@ fi
 
 case $ret in
 	1)
-		if [ -f /proc/stb/fp/led_color ]; then
-			echo "00ffffff" > /proc/stb/fp/led_color
-		elif [ -f /proc/stb/fp/led_brightness ]; then
-			echo "00000008" > /proc/stb/fp/led_brightness
+		touch /etc/enigma2/.deep
+		# A receiver whose firmware cannot sleep as Enigma2 expects brings its own
+		# deep standby. When it ends without error, init starts Enigma2 again.
+		if [ ! -x /usr/bin/enigma2-deepstandby ] || ! /usr/bin/enigma2-deepstandby; then
+			/sbin/halt
 		fi
-		/sbin/halt
 		;;
 	2)
 		/sbin/reboot
@@ -290,6 +290,7 @@ case $ret in
 		sleep 1;
 		/sbin/rmmod fp
 		/sbin/modprobe fp
+		[[ -e /etc/enigma2/.deep ]] && rm /etc/enigma2/.deep
 		/sbin/reboot
 		;;
 	5)
