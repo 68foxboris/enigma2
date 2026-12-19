@@ -1283,6 +1283,17 @@ msgid "%s %s ir mouse"
 msgstr "%s %s ИК мышь"
 
 #, python-format
+msgid "%d movie selected"
+msgid_plural "%d movies selected"
+msgstr[0] "%d выбран фильм"
+msgstr[1] "%d выбрано фильмов"
+msgstr[2] "%d выбраны фильмы"
+
+#, python-format
+msgid "%d movies"
+msgstr "%d фильмов"
+
+#, python-format
 msgid "%s %s remote control (native)"
 msgstr "%s %s пульт ДУ (оригинальный)"
 
@@ -9399,6 +9410,10 @@ msgstr "Ложный"
 msgid "Fan %d"
 msgstr "Вентилятор %d"
 
+#, python-format
+msgid "Fan: %s"
+msgstr "Вентилятор: %s"
+
 msgid "Fan %d PWM"
 msgstr "Вентилятор %d PWM"
 
@@ -13289,6 +13304,12 @@ msgstr ""
 "Местоположение не определено...\n"
 "Нажмите 'Menu', чтобы сделать это."
 
+msgid "No movies found."
+msgstr "Фильмы не найдены."
+
+msgid "No movies found. Scan them in the movie database plugin."
+msgstr "Фильмы не найдены. Выполните их сканирование в плагине базы данных фильмов."
+
 msgid "No network connection available."
 msgstr "Нет доступного сетевого подключения."
 
@@ -15829,6 +15850,9 @@ msgstr "Обновить список сервисов/букетов"
 
 msgid "Reloading bouquets and services..."
 msgstr "Обновление букетов и каналов..."
+
+msgid "Reload view"
+msgstr "Обновить просмотр"
 
 msgid "Remaining"
 msgstr "Оставшееся"
@@ -20458,6 +20482,9 @@ msgstr "Включить дисплей в режиме глубокого ож�
 msgid "Switch on the display during operation."
 msgstr "Включить дисплей во время работы."
 
+msgid "Switch the fan on at"
+msgstr "Включите вентилятор на"
+
 msgid "Switch to 720p video?"
 msgstr "Переключиться на видео 720p?"
 
@@ -20892,6 +20919,10 @@ msgstr "Настройки по умолчанию - на 5 минут рань�
 
 msgid "The default settings are wake up time - 5 minutes and timer begin time + 5 minutes. This setting changed the time window before the wake up time. So can be detected a wake up by a timer even at very early starting receivers."
 msgstr "Настройки по умолчанию: 'время пробуждения' - 5 минут и 'начало таймера' + 5 минут. Этот параметр изменяет временной интервал до времени пробуждения. Поэтому пробуждение по таймеру может быть определено даже на рано загружающихся ресиверах."
+
+#, python-format
+msgid "The fan switches on when the SoC or the RAM reaches this temperature and off again %d °C below it."
+msgstr "Вентилятор включается, когда SoC или оперативная память достигают этой температуры, и снова выключается, когда температура опускается на %d °C ниже этого значения."
 
 msgid "The frame rate of the recording. Ideally, this will match the frame rate of the source or be an integer multiple. If in doubt, set to 60, which should work with most sources."
 msgstr "Частота кадров при записи.В идеале это должно соответствовать частоте кадров источника или быть целочисленным.Если сомневаетесь установите 60,что должно работать с большинством источников."
