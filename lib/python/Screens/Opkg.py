@@ -110,12 +110,12 @@ class Opkg(Screen):
 		self.runNextCmd()
 
 		self["logactions"] = HelpableActionMap(self, ["NavigationActions"], {
-			"top": (self["log"].moveTop, _("Move to first line / screen")),
+			"top": (self["log"].moveTop, _("Move to the first line / screen")),
 			"pageUp": (self["log"].pageUp, _("Move up a screen")),
 			"up": (self["log"].moveUp, _("Move up a line")),
 			"down": (self["log"].moveDown, _("Move down a line")),
 			"pageDown": (self["log"].pageDown, _("Move down a screen")),
-			"bottom": (self["log"].moveBottom, _("Move to last line / screen"))
+			"bottom": (self["log"].moveBottom, _("Move to the last line / screen"))
 		}, prio=0, description=_("Opkg Log Actions"))
 		self["logactions"].setEnabled(False)
 
@@ -141,8 +141,10 @@ class Opkg(Screen):
 			self.status.setText(ngettext("Done - Installed, upgraded or removed %d package (%s)", "Done - Installed, upgraded or removed %d packages (%s)", self.packages) % (self.packages, ngettext("with %d error", "with %d errors", self.error) % self.error))
 			self["key_red"].setText(_("Close"))
 			self["key_blue"].setText(_("Log"))
+			self.setCloseEnabled(True)
 			return False
 		else:
+			self.setCloseEnabled(False)
 			cmd = self.cmdList[self.runningCmd]
 			self.slider.setValue(self.runningCmd)
 			self.opkg.startCmd(cmd[0], args=cmd[1])
@@ -208,13 +210,15 @@ class Opkg(Screen):
 	def modificationCallback(self, res):
 		self.opkg.write(res and "N" or "Y")
 
+	def setCloseEnabled(self, enabled):
+		for action in ("cancel", "close", "ok", "red"):
+			self["actions"].setEnabledAction(action, enabled)
+
 	def closeRecursive(self):
-		if not self.opkg.isRunning():
-			self.close(True)
+		self.close(True)
 
 	def keyCancel(self):
-		if not self.opkg.isRunning():
-			self.close()
+		self.close()
 
 	def keyLog(self):
 		if self.showStatus:
