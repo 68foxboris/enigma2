@@ -1,11 +1,13 @@
-from enigma import loadPNG, loadJPG, loadSVG, loadGIF, loadWEBP, detectImageType, RT_HALIGN_CENTER
+from os.path import splitext
+
+from enigma import RT_HALIGN_CENTER, detectImageType, loadGIF, loadJPG, loadPNG, loadSVG, loadWEBP
 
 
 # If cached is not supplied, LoadPixmap defaults to caching PNGs and not caching JPGs
 # Split alpha channel JPGs are never cached as the C++ layer's caching is based on
 # a single file per image in the cache
 def LoadPixmap(path, desktop=None, cached=None, width=0, height=0, scaletoFit=0, align=RT_HALIGN_CENTER, autoDetect=False):
-	extension = path[-4:]
+	extension = splitext(path)[1].lower()
 	if autoDetect:
 		detection = {
 			0: ".png",
