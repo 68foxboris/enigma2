@@ -641,7 +641,7 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 		self.statusTimer.callback.append(self.updateStatus)
 
 		self.list = []
-		ConfigListScreen.__init__(self, self.list, fullUI=True, on_change=self.changedEntry)
+		ConfigListScreen.__init__(self, self.list, on_change=self.newConfig, fullUI=True)
 		self["introduction"] = Label()
 		if self.scan_nims.value == "":
 			self["introduction"].text = _("Nothing to scan! Setup your tuner and try again.")
@@ -915,6 +915,7 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 			self.createSetup()
 
 	def createConfig(self, frontendData):
+		self.multiTerrSelection = {}
 		defaultSat = {
 			"orbpos": 192,
 			"system": eDVBFrontendParametersSatellite.System_DVB_S,
@@ -1271,7 +1272,7 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 		self.last_scan_typecable = "single_transponder"
 		# A tuner change can leave a provider transponder selected for a steps/bands tuner.
 		self.cable_toggle = {"single_transponder": "complete", "complete": "single_transponder", "predefined_transponder": "single_transponder"}
-		self.scan_typeterrestrial = ConfigSelection(default=defaultTerrSearchType, choices=[("single_transponder", _("User defined transponder")), ("predefined_transponder", _("Predefined transponder")), ("complete", _("Complete"))])
+		self.scan_typeterrestrial = ConfigSelection(default=defaultTerrSearchType, choices=[("single_transponder", _("User defined transponder")), ("predefined_transponder", _("Predefined transponder")), ("multi_transponder", _("Multiple transponders")), ("complete", _("Complete"))])
 		self.scan_type_atsc = ConfigSelection(default=defaultATSCSearchType, choices=[("single_transponder", _("User defined transponder")), ("predefined_transponder", _("Predefined transponder")), ("complete", _("Complete"))])
 		self.scan_input_as = ConfigSelection(default="channel", choices=[("frequency", _("Frequency")), ("channel", _("Channel"))])
 		self.scan_ter_complete_type = ConfigSelection(default="all", choices=[("all", _("All frequency")), ("extended", _("Extended"))])
@@ -1468,6 +1469,11 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 						tp = tps[self.TerrestrialTransponders.index]
 						tlist.append(buildTerTransponder(tp[1], tp[9], tp[2], tp[4], tp[5], tp[3], tp[7], tp[6], tp[8], self.scan_ter.system.value, tp[11]))
 				removeAll = False
+			elif self.scan_typeterrestrial.value == "multi_transponder":
+				for tp, sel in self.multiscanlist:
+					if sel.value:
+						tlist.append(buildTerTransponder(tp[1], tp[9], tp[2], tp[4], tp[5], tp[3], tp[7], tp[6], tp[8], tp[10], tp[11]))
+				removeAll = False
 			elif self.scan_typeterrestrial.value == "complete":
 				if nimmanager.getNimName(nim.slot).startswith("Sundtek") and self.scan_ter_complete_type.value == "all":
 					action = SEARCH_TERRESTRIAL2_TRANSPONDERS
@@ -1620,6 +1626,23 @@ class ScanSetup(ConfigListScreen, Screen, CableTransponderSearchSupport, Terrest
 				print("[ScanSetup] channel", channel)
 		self.TerrestrialTransponders = ConfigSelection(choices=list, default=default)
 		return default
+
+	def multiTerrTranspondersList(self):
+		index_to_scan = int(self.scan_nims.value)
+		channels = supportedChannels(index_to_scan)
+		terrestrialRegion = nimmanager.nim_slots[index_to_scan].config.terrestrial
+		region = terrestrialRegion.description[terrestrialRegion.value]
+		indent = "  "
+		for tp in nimmanager.getTranspondersTerrestrial(region):
+			if tp[0] == 2:  # TERRESTRIAL
+				channel = ''
+				if channels:
+					channel = _(' (Channel %s)') % (getChannelNumber(tp[1], index_to_scan))
+				if tp[1] not in self.multiTerrSelection:
+					self.multiTerrSelection[tp[1]] = ConfigEnableDisable(default=False)
+				sel = self.multiTerrSelection[tp[1]]
+				self.list.append(("%s%s MHz%s" % (indent, tp[1] // 1000000, channel), sel))
+				self.multiscanlist.append((tp, sel))
 
 	def compareTerrTransponders(self, tp, compare):
 		frequencyTolerance = 1000000 #1 MHz
@@ -1775,7 +1798,7 @@ class ScanSimple(ConfigListScreen, Screen, CableTransponderSearchSupport, Terres
 			if self.t2_nim_found:
 				self.list.append((_("Blindscan terrestrial (if possible)"), self.scan_terrestrial_binary_scan))
 
-		ConfigListScreen.__init__(self, self.list, fullUI=True, on_change=self.changedEntry)
+		ConfigListScreen.__init__(self, self.list, fullUI=True)
 		self.scanOptions = self.list[:]
 		if self.nim_enable:
 			self.scan_clearallservices.addNotifier(self.updateScanOptions, initial_call=True)
