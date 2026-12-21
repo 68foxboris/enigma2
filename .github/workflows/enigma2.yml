@@ -2,9 +2,9 @@ name: Enigma2 Python 3
 
 on:
   push:
-    branches: [ next ]
+    branches: [ develop ]
   pull_request:
-    branches: [ next ]
+    branches: [ develop ]
 
 jobs:
   name: Build enigma2
