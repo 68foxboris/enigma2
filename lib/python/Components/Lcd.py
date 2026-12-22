@@ -6,7 +6,7 @@ from twisted.internet import threads
 
 from enigma import eActionMap, eDBoxLCD, eTimer
 
-from Components.config import config, ConfigYesNo, ConfigNothing, ConfigOnOff, ConfigSelection, ConfigSlider, ConfigSubsection
+from Components.config import ConfigNothing, ConfigOnOff, ConfigSelection, ConfigSlider, ConfigSubsection, ConfigYesNo, config
 from Components.SystemInfo import BoxInfo
 from Screens.InfoBar import InfoBar
 from Screens.Screen import Screen
@@ -285,7 +285,10 @@ def InitLcd():
 	else:
 		detected = eDBoxLCD.getInstance().detected()
 	BoxInfo.setItem("Display", detected)
+	BoxInfo.setItem("DisplayRecordingBlink", detected and BoxInfo.getItem("model") in ("h7", "h17") and exists("/proc/stb/power/vfd"))
 	config.lcd = ConfigSubsection()
+	if BoxInfo.getItem("DisplayRecordingBlink"):
+		config.lcd.blinkDuringRecording = ConfigYesNo(default=False)
 
 	if exists("/proc/stb/lcd/mode"):
 		can_lcdmodechecking = fileReadLine("/proc/stb/lcd/mode")

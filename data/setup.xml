@@ -194,6 +194,7 @@
 			<item level="1" text="Show PiP in the Front Display" description="You can Display PiP with or without OSD Menu." requires="PIPAvailable">config.lcd.modepip</item>
 			<item level="1" text="Set Framerate for MiniTV" description="Lower Framerate saves CPU Time.">config.lcd.fpsminitv</item>
 		</if>
+		<item level="0" text="Blink the display while recording" description="Blink the entire front panel display during recordings. This does not affect the REC symbol or the clock separator." requires="DisplayRecordingBlink" indent="1">config.lcd.blinkDuringRecording</item>
 		<if requires="LCDSKIN">
 			<item level="1" text="REC Symbol in use" description="Enable blinking rec symbol on the LCD Display.">config.usage.blinking_rec_symbol_during_recording</item>
 			<item level="1" text="REC Symbol in Standby" description="Enable blinking rec symbol on the LCD Display in Standby.">config.usage.blinking_display_clock_during_recording</item>
