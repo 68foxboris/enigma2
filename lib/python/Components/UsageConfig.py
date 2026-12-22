@@ -1247,9 +1247,9 @@ def InitUsageConfig():
 		config.usage.output_12V.addNotifier(set12VOutput, immediate_feedback=False)
 
 	KM = {
-		"xml": _("Default  (keymap.xml)"),
-		"usr": _("User  (keymap.usr)"),
-		"ntr": _("Neutrino  (keymap.ntr)")
+		"xml": _("Default (keymap.xml)"),
+		"usr": _("User (keymap.usr)"),
+		"ntr": _("Neutrino (keymap.ntr)"),
 	}
 
 	keymapchoices = []

@@ -194,6 +194,7 @@ class MultiBootManager(Screen):
 			if slotList:
 				slotCode, bootCode = MultiBoot.getCurrentSlotAndBootCodes()
 				activeMsg = "  -  %s" % _("Active")
+				# TRANSLATORS: Slot number, slot type, image name and an optional marker for the current image.
 				slotMsg = _("Slot '%s' %s: %s%s")
 				slotData = {}
 				self.emptySlotCount = sum(1 for slotInfo in slotList.values() if slotInfo.get("status") == "empty")
@@ -1022,7 +1023,7 @@ class ChkrootInit(Screen):
 		}, prio=-1, description=_("Chkroot Manager Actions"))
 		self["key_red"].setText(_("Disable Chkroot"))
 		self["key_green"].setText(_("Initialize"))
-		self.descriptionSuffix = _("The %s %s will reboot within 1 seconds.") % getBoxDisplayName()
+		self.descriptionSuffix = _("The %s %s will reboot within 1 second.") % getBoxDisplayName()
 		self["description"].setText("%s\n\n%s" % (_("Press GREEN to enable MultiBoot!"), self.descriptionSuffix))
 
 	def ubimbInit(self):
@@ -1217,7 +1218,7 @@ class ChkrootSlotManager(Setup):
 			created += 1
 		Console().ePopen(["/bin/sync"])
 		Console().ePopen(["/bin/umount", "/bin/umount", f"{MOUNTPOINT}"])
-		self.session.openWithCallback(closeStartUpCallback, MessageBox, _("Slots have been extended by %d..\n") % created, type=MessageBox.TYPE_INFO, close_on_any_key=True, timeout=10)
+		self.session.openWithCallback(closeStartUpCallback, MessageBox, _("Slots have been extended by %d.\n") % created, type=MessageBox.TYPE_INFO, close_on_any_key=True, timeout=10)
 
 	def showDeviceSelection(self):
 		def readDevicesCallback():
@@ -1561,7 +1562,7 @@ class NativeSlotManager(Setup):
 		uuid = output.strip()
 		if retVal or not fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", uuid):
 			Console().ePopen(["/bin/umount", "/bin/umount", "/tmp/NativeSlotManagerBoot"])
-			self.session.open(MessageBox, _("Error: Unable to read the UUID of the new MultiBoot partition so the STARTUP files has not been changed!"), MessageBox.TYPE_ERROR, timeout=10, windowTitle=self.getTitle())
+			self.session.open(MessageBox, _("Error: Unable to read the UUID of the new MultiBoot partition so the STARTUP files have not been changed!"), MessageBox.TYPE_ERROR, timeout=10, windowTitle=self.getTitle())
 			return
 		self.writeStartupFiles(f"UUID={uuid.lower()}")
 

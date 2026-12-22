@@ -645,6 +645,7 @@ class MoviePlayer(InfoBarBase, InfoBarShowHide, InfoBarMenu, InfoBarSeek, InfoBa
 
 	def displayPlayedName(self, ref, index, n):
 		from Tools.Notifications import AddPopup
+		# TRANSLATORS: Position in the playlist, number of entries and the movie name.
 		AddPopup(text="%s/%s: %s" % (index, n, self.ref2HumanName(ref)), type=MessageBox.TYPE_INFO, timeout=5)
 
 	def ref2HumanName(self, ref):

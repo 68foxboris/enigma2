@@ -247,14 +247,17 @@ msgstr[0] "%.2f Второй"
 msgstr[1] "%.2f Секунды"
 msgstr[2] "%.2f секунд"
 
+#. TRANSLATORS: Short date, the numbers are day and month.
 #, python-format
 msgid "%02d.%02d."
 msgstr "%02d.%02d."
 
+#. TRANSLATORS: Date, the numbers are day, month and year.
 #, python-format
 msgid "%02d.%02d.%d"
 msgstr "%02d.%02d.%d"
 
+#. TRANSLATORS: Time, the numbers are hours and minutes.
 #, python-format
 msgid "%02d:%02d"
 msgstr "%02d:%02d"
@@ -496,6 +499,7 @@ msgstr "%Y-%b-%-d"
 msgid "%Y-%b-%d"
 msgstr "%Y-%b-%d"
 
+#. TRANSLATORS: This is a strftime date format, translate it to the local date order.
 msgid "%Y-%m-%d"
 msgstr "%Y-%m-%d"
 
@@ -513,6 +517,10 @@ msgstr "%Y/%m/%d"
 
 msgid "%a"
 msgstr "%a"
+
+#. TRANSLATORS: This is a strftime format: short weekday and day of the month.
+msgid "%a %d"
+msgstr "%a %d"
 
 #. TRANSLATORS: Small date representation short dayname daynum in strftime() format! See 'man strftime'.
 msgid "%a %-d"
@@ -659,9 +667,6 @@ msgstr "%a %b-%d"
 msgid "%a %b-%d-%Y"
 msgstr "%a %b-%d-%Y"
 
-msgid "%a %d"
-msgstr "%a %d"
-
 msgid "%a %d %B"
 msgstr "%a %d %B"
 
@@ -780,6 +785,7 @@ msgstr "%d %b"
 msgid "%d %b %Y"
 msgstr "%d %b %Y"
 
+#. TRANSLATORS: Margin before, event duration and margin after the event in minutes.
 #, python-format
 msgid "%d + %d + %d Minute"
 msgid_plural "%d + %d + %d Minutes"
@@ -1236,6 +1242,7 @@ msgstr "%m/%d/%Y"
 msgid "%s  (%s)"
 msgstr "%s (%s)"
 
+#. TRANSLATORS: Short date of the past week, %s is the weekday followed by day and month numbers.
 #, python-format
 msgid "%s %02d.%02d."
 msgstr "%s %02d.%02d."
@@ -1399,6 +1406,7 @@ msgstr "%s импортируем из резервного тюнера"
 msgid "%s is no longer used. Should it be deleted?"
 msgstr "%s больше не используется. Удалить данный спутник?"
 
+#. TRANSLATORS: %s is the name of a remote control button, "long" means a long key press.
 #, python-format
 msgid "%s long"
 msgstr "%s длинный"
@@ -1415,6 +1423,7 @@ msgstr "%s версия"
 msgid "%s webif disabled"
 msgstr "Веб-интерфейс %s отключен"
 
+#. TRANSLATORS: %s is an optional "+" sign and %d the minutes left of the event.
 #, python-format
 msgid "%s%d min"
 msgstr "%s%d мин"
@@ -1427,6 +1436,7 @@ msgstr "%s%s (По умолчанию: %s)"
 msgid "%s. (Lowest)"
 msgstr "%s. (Минимальное значение)"
 
+#. TRANSLATORS: Position in the playlist, number of entries and the movie name.
 #, python-format
 msgid "%s/%s: %s"
 msgstr "%s/%s: %s"
@@ -1434,6 +1444,10 @@ msgstr "%s/%s: %s"
 #, python-format
 msgid "%s: bouquet could not be written"
 msgstr "%s: не удалось записать букет"
+
+#, python-format
+msgid "Choose where to put \"%s\""
+msgstr "Выберите, куда поместить «%s»"
 
 #, python-format
 msgid "%sMode for FHD (up to 1080p)"
@@ -1827,6 +1841,7 @@ msgstr "Управляющее слово поступило слишком по
 msgid "A control word arrived too late, playback is now delayed further"
 msgstr "Управляющее слово поступило слишком поздно, воспроизведение теперь задерживается ещё сильнее"
 
+#. TRANSLATORS: The first %s is the word "not" or empty and the second %s the crash log folder.
 #, python-format
 msgid "A crash log was %s created in '%s'"
 msgstr "Журнал сбоев был создан %s в '%s'"
@@ -2902,6 +2917,7 @@ msgstr "Вы действительно хотите выполнить пере
 msgid "Are you sure to remove all %s services?"
 msgstr "Вы действительно хотите удалить все сервисы %s?"
 
+#. TRANSLATORS: Orbital position of the satellite, for example 19.2°E.
 msgid "Are you sure to remove all %d.%d%s%s services?"
 msgstr "Действительно удалить все каналы %d.%d%s%s?"
 
@@ -3590,7 +3606,7 @@ msgstr "Перед отправкой команды на переключени
 msgid "Before sending the command to switch the TV to standby, the receiver tests if all the other devices plugged to TV are in standby. If they are not, the 'sourceinactive' command will be sent to the TV instead of the 'standby' command."
 msgstr "Перед отправкой команды на переключение ТВ в режим ожидания, ресивер проверяет, все ли устройства, подключенные к этому же ТВ, находятся в режиме ожидания. В противном случае на ТВ будет отправлена команда 'sourceinactive' вместо команды 'standby'."
 
-msgid "Before changing these settings try to disable any overscan settings on th TV / display screen. To calibrate the On-Screen-Display (OSD) adjust the position and size values until the red box is *just* visible and touches the edges of the screen."
+msgid "Before changing these settings try to disable any overscan settings on the TV / display screen. To calibrate the On-Screen-Display (OSD) adjust the position and size values until the red box is *just* visible and touches the edges of the screen."
 msgstr "Прежде чем изменять эти настройки, попробуйте отключить любые настройки развертки на экране телевизора/дисплея. Для калибровки экранного меню (OSD) отрегулируйте значения положения и размера так, чтобы красная рамка была *еле* видна и касалась краёв экрана."
 
 msgid "Begin time"
@@ -4341,7 +4357,7 @@ msgstr "Отменить любые изменения активного в д�
 msgid "Cancel any changes to the currently active skin and exit all menus"
 msgstr "Отмените любые изменения активного в данный момент скина и выйдите из всех меню"
 
-msgid "Cancel any changes the active locale/language and exit all menus"
+msgid "Cancel any changes to the active locale/language and exit all menus"
 msgstr "Отменить любые изменения активной локали/языка и выйти из всех меню"
 
 msgid "Cancel any changes to the active locale/language and exit"
@@ -5080,7 +5096,7 @@ msgstr "Закрыть тест сети"
 msgid "Close the SeekBar after returning to the starting point"
 msgstr "Закройте SeekBar после возвращения в исходную точку"
 
-msgid "Close CA device at programm end"
+msgid "Close CA device at program end"
 msgstr "Закройте устройство CA по завершении программы"
 
 msgid "Close PiP on exit"
@@ -8828,58 +8844,72 @@ msgstr "Ошибка"
 msgid "ERROR downloading file %s/%s"
 msgstr "ОШИБКА при загрузке файла %s/%s"
 
+#. TRANSLATORS: %d is the system error number and %s the system error text.
 #, python-format
 msgid "Error %d: %s"
 msgstr "Ошибка %d: %s"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: File '%s' cannot be opened!  (%s)"
 msgstr "Ошибка %d: файл '%s' не может быть открыт! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Log file '%s' not deleted!  (%s)"
 msgstr "Ошибка %d: файл лога '%s' не удалён!  (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: System information file '%s' can't be read!  (%s)"
 msgstr "Ошибка %d: Невозможно прочитать файл системной информации '%s'!   (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to change password!  (%s)"
 msgstr "Ошибка %d: Невозможно изменить пароль! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to check space!  (%s)"
 msgstr "Ошибка %d: невозможно проверить место! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to create directory '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно создать каталог '%s'! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to create package directory '%s'!  (%s)"
 msgstr "Ошибка %d: Невозможно создать каталог пакета '%s'! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to delete downloaded image '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно удалить загруженный образ '%s'!  (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to link '%s' as '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно связать '%s' как '%s'! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to read '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно прочитать '%s'! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to rename directory/file '%s' to '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно переименовать каталог/файл '%s' to '%s'!  (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to rename related file '%s' to '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно переименовать связанный файл '%s' в '%s'! (%s)"
 
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
 #, python-format
 msgid "Error %d: Unable to set access mode on '%s'!  (%s)"
 msgstr "Ошибка %d: невозможно установить режим доступа на '%s'! (%s)"
@@ -8994,6 +9024,11 @@ msgstr "Ошибка: невозможно создать каталог '%s'!"
 
 msgid "Error: Unable to delete directory '%s'! (Diretory may not be empty.)"
 msgstr "Ошибка: невозможно удалить каталог '%s'! (Директория не может быть пустой.)"
+
+#. TRANSLATORS: The first placeholder is the system error number and the last one the system error text.
+#, python-format
+msgid "Error %s: Unable to get information for '%s'!  (%s)"
+msgstr "Ошибка %s: не удалось получить информацию для «%s»! (%s)"
 
 #, python-format
 msgid "Error: Unable to rename directory '%s' to '%s'!"
@@ -16250,7 +16285,7 @@ msgstr "Перезапустить сеть"
 msgid "Restart network and remount connections"
 msgstr "Перезапустить сеть и перемонтировать подключения"
 
-msgid "Restart network to with current setup"
+msgid "Restart network with current setup"
 msgstr "Перезапуск сети с текущими настройками"
 
 msgid "Restart softcam"
@@ -19438,6 +19473,7 @@ msgstr "Пропустить время для кнопки '%s'"
 msgid "Skip time for '%s'/'%s' buttons"
 msgstr "Пропустить время для кнопок '%s'/'%s'"
 
+#. TRANSLATORS: Both %s are the number key 1 to 9. "%s0%%" becomes 10% to 90% and "%s%%" adds 1% to 9%.
 #, python-format
 msgid "Skip to %s0%% position (Add %s%% on second press)"
 msgstr "Перейти к позиции %s0%% (Добавить %s%% при втором нажатии)"
@@ -19559,13 +19595,14 @@ msgstr "Слот %s: %s как USB-устройство для восстано�
 msgid "Slot '%s' %s"
 msgstr "Слот '%s' %s"
 
+#. TRANSLATORS: Slot number, slot type, image name and an optional marker for the current image.
 #, python-format
 msgid "Slot '%s' %s: %s%s"
 msgstr "Слот '%s' %s: %s%s"
 
 #, python-format
-msgid "Slots have been extended by %d..\n"
-msgstr "Слоты были расширены на %d..\n"
+msgid "Slots have been extended by %d.\n"
+msgstr "Слоты были расширены на %d.\n"
 
 msgid "Slot Manager"
 msgstr "Менеджер слотов"
@@ -20844,7 +20881,7 @@ msgid "The %s %s stores the EPG data every selected number of hours."
 msgstr "Программа %s %s сохраняет данные EPG за выбранное количество часов."
 
 #, python-format
-msgid "The %s %s will reboot within 1 seconds."
+msgid "The %s %s will reboot within 1 second."
 msgstr "%s %s перезагрузится в течение 1 секунды."
 
 #, python-format
@@ -22238,7 +22275,7 @@ msgstr "Украинский"
 msgid "Unable to check HDD replacement: %s"
 msgstr "Не удалось проверить замену жесткого диска: %s"
 
-msgid "Error: Unable to check existing mounts so the HDD replacement has not be changed!"
+msgid "Error: Unable to check existing mounts so the HDD replacement has not been changed!"
 msgstr "Ошибка: не удалось проверить существующие точки монтирования, поэтому замена жесткого диска не была выполнена!"
 
 msgid "Error: Unable to create the additional STARTUP files!"
@@ -22272,7 +22309,7 @@ msgstr "Не удалось загрузить информацию о паке�
 msgid "Unable to initialize Kexec MultiBoot!"
 msgstr "Не удалось инициализировать Kexec MultiBoot!"
 
-msgid "Error: Unable to read the UUID of the new MultiBoot partition so the STARTUP files has not been changed!"
+msgid "Error: Unable to read the UUID of the new MultiBoot partition so the STARTUP files have not been changed!"
 msgstr "Ошибка: не удалось считать UUID нового раздела MultiBoot, поэтому файлы запуска не были изменены!"
 
 #, python-format
