@@ -72,7 +72,7 @@ class VFDSymbolsUpdater:
 		elif MODEL in ("dags7362", "dags73625", "dags5") or BOX_TYPE in ("tmtwin4k", "revo4k", "force3uhd") and exists("/proc/stb/lcd/symbol_rec"):
 			mode = 3
 			path = "/proc/stb/lcd/symbol_rec"
-		elif MODEL in ("sf8008", "sf8008m", "ustym4kpro", "ustym4ks2ottx", "beyonwizv2", "viper4k", "dagsmv200", "sfx6008", "sx88v2", "sx888") and exists("/proc/stb/fp/ledpowercolor"):
+		elif MODEL in ("ocmv200", "ustym4kpro", "ustym4ks2ottx", "beyonwizv2", "viper4k", "dagsmv200", "sfx6008", "sx88v2", "sx888") and exists("/proc/stb/fp/ledpowercolor"):
 			mode = 6
 			path = "/proc/stb/fp/ledpowercolor"
 		elif exists("/proc/stb/lcd/symbol_recording") and exists("/proc/stb/lcd/symbol_record_1") and exists("/proc/stb/lcd/symbol_record_2"):
@@ -128,6 +128,9 @@ class VFDSymbolsUpdater:
 		def jobTask():
 			self.setRecording()
 			self.setPlaySymbol()
+			if BOX_TYPE == "allwinnerh616":
+				self.setPauseSymbol()
+				self.setTimer()
 			self.timer.startLongTimer(self.pollTime)
 
 		threads.deferToThread(jobTask)
@@ -170,12 +173,19 @@ class VFDSymbolsUpdater:
 	def setPauseSymbol(self):
 		path = self.ledConfig.get("symbol_pause")
 		if path:
-			fileWriteLine(path, "0" if BoxInfo.getItem("StatePlayPause") else "1", source=MODULE_NAME)
+			if BOX_TYPE == "allwinnerh616":  # Lit while a playback is paused.
+				paused = BoxInfo.getItem("SeekStatePlay") and BoxInfo.getItem("StatePlayPause")
+				fileWriteLine(path, "1" if paused else "0", source=MODULE_NAME)
+			else:
+				fileWriteLine(path, "0" if BoxInfo.getItem("StatePlayPause") else "1", source=MODULE_NAME)
 
 	def setPlaySymbol(self):
 		path = self.ledConfig.get("symbol_play")
 		if path:
-			fileWriteLine(path, "1" if BoxInfo.getItem("SeekStatePlay") else "0", source=MODULE_NAME)
+			playing = BoxInfo.getItem("SeekStatePlay")
+			if BOX_TYPE == "allwinnerh616":  # Play or Pause, not both.
+				playing = playing and not BoxInfo.getItem("StatePlayPause")
+			fileWriteLine(path, "1" if playing else "0", source=MODULE_NAME)
 
 	def setPowerSymbol(self):
 		path = self.ledConfig.get("symbol_power", None)

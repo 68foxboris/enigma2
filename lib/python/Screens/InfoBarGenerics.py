@@ -2147,6 +2147,8 @@ class InfoBarSeek:
 				# print("resolved to PLAY")
 				self.activityTimer.start(int(config.seek.withjumps_repeat_ms.getValue()), False)
 				pauseable.unpause()
+		# Also when a new service starts playing after a pause.
+		BoxInfo.setMutableItem("StatePlayPause", self.seekstate == self.SEEK_STATE_PAUSE)
 		for c in self.onPlayStateChanged:
 			c(self.seekstate)
 		self.checkSkipShowHideLock()
