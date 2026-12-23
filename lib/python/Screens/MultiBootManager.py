@@ -190,6 +190,8 @@ class MultiBootManager(Screen):
 		selectedIndex = self["slotlist"].getSelectedIndex()
 
 		def getSlotListCallback(slotList):
+			if "slotlist" not in self:  # The screen may have closed while the slot scan was running.
+				return
 			slots = []
 			if slotList:
 				slotCode, bootCode = MultiBoot.getCurrentSlotAndBootCodes()
