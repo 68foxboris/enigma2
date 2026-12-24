@@ -144,6 +144,7 @@ class Harddisk:
 		self.dev_path = join("/dev", self.device)
 		self.disk_path = self.dev_path
 		self.modelName = model
+		self.console = Console()
 
 		self.internal = "pci" in self.phys_path or "ahci" in self.phys_path or "sata" in self.phys_path
 		try:
@@ -345,10 +346,13 @@ class Harddisk:
 			return -1, -1
 
 	def startIdle(self):
-		if self.bus() == _("External"):  # Disable HDD standby timer.
-			Console().ePopen(("sdparm", "sdparm", "--set=SCT=0", self.disk_path))
+		# Disable the standby timer of the drive. This must not wait for the command, a
+		# sleeping drive spins up first and the user interface is blocked for that long.
+		if self.bus() == _("External"):
+			command = ("sdparm", "sdparm", "--set=SCT=0", self.disk_path)
 		else:
-			Console().ePopen(("hdparm", "hdparm", "-S0", self.disk_path))
+			command = ("hdparm", "hdparm", "-S0", self.disk_path)
+		self.console.ePopen(command, self.standbyTimerDisabled)
 		self.timer = eTimer()
 		self.timer.callback.append(self.runIdle)
 		self.idle_running = True
@@ -360,6 +364,10 @@ class Harddisk:
 		except Exception:
 			self.hdd_timer = False
 		self.setIdleTime(self.max_idle_time)  # Kick the idle polling loop.
+
+	def standbyTimerDisabled(self, data, retVal, extraArgs):
+		if retVal:
+			print(f"[{MODULE_NAME}] Error: Unable to disable the standby timer of '{self.disk_path}'!  (retVal={retVal})")
 
 	def runIdle(self):
 		if not self.max_idle_time:
