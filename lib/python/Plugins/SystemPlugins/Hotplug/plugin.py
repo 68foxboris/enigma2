@@ -1,7 +1,7 @@
 from os import mkdir, remove
 from os.path import exists, isfile
 
-from enigma import eHotplugSocket, getDeviceDB, eTimer
+from enigma import eHotplugSocket, eTimer, getDeviceDB
 
 from Components.config import config
 from Components.Console import Console
@@ -10,8 +10,8 @@ from Components.RTLSDR import dabHotplugNotifier
 from Components.Storage import EXPANDER_MOUNT, cleanMediaDirs
 from Plugins.Plugin import PluginDescriptor
 from Screens.MessageBox import ModalMessageBox
-from Tools.Directories import fileReadLines, fileWriteLines
 from Tools.Conversions import scaleNumber
+from Tools.Directories import fileReadLines, fileWriteLines
 
 # globals
 hotplugNotifier = []
@@ -269,7 +269,7 @@ class HotPlugManager:
 				# If audio cd is removed after Mediaplayer was closed,
 				# the playlist remains in if no other media was played.
 				if isfile("/etc/enigma2/playlist.e2pls"):
-					with open("/etc/enigma2/playlist.e2pls") as f:
+					with open("/etc/enigma2/playlist.e2pls", encoding="utf-8", errors="surrogateescape") as f:
 						file = f.readline().strip()
 				if file and ".cda" in file:
 					try:

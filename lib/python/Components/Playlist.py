@@ -1,7 +1,8 @@
-# -*- coding: utf-8 -*-
-from ServiceReference import ServiceReference
-from enigma import eServiceReference
 import os
+
+from enigma import eServiceReference
+
+from ServiceReference import ServiceReference
 
 
 class PlaylistIO:
@@ -48,27 +49,22 @@ class PlaylistIOInternal(PlaylistIO):
 	def open(self, filename):
 		self.clear()
 		try:
-			file = open(filename, "r")
-		except IOError:
+			with open(filename, encoding="utf-8", errors="surrogateescape") as fd:
+				for line in fd:
+					entry = line.strip()
+					if not entry:
+						break
+					self.addService(ServiceReference(entry))
+		except OSError:
 			return None
-		while True:
-			try:
-				entry = file.readline().strip()
-				if entry == "":
-					break
-				self.addService(ServiceReference(entry))
-			except UnicodeDecodeError:
-				pass
-		file.close()
 		return self.list
 
 	def save(self, filename=None):
-		print("[Playlist] Writing playlist into file", filename)
-		file = open(filename, "w")
-		for x in self.list:
-			file.write(str(x) + "\n")
-		file.close()
-
+		print("Writing playlist into file", filename)
+		# Service references can contain non-UTF-8 bytes from Linux filenames.
+		with open(filename, "w", encoding="utf-8", errors="surrogateescape") as fd:
+			for service in self.list:
+				fd.write(f"{service}\n")
 		return self.OK
 
 
@@ -81,7 +77,7 @@ class PlaylistIOM3U(PlaylistIO):
 		self.displayname = None
 		try:
 			file = open(filename, "r")
-		except IOError:
+		except OSError:
 			return None
 		while True:
 			entry = file.readline().strip()
@@ -113,7 +109,7 @@ class PlaylistIOPLS(PlaylistIO):
 		self.clear()
 		try:
 			file = open(filename, "r")
-		except IOError:
+		except OSError:
 			return None
 		entry = file.readline().strip()
 		if entry == "[playlist]":  # extended pls
