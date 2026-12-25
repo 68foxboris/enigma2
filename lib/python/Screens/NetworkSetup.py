@@ -292,14 +292,17 @@ class NetworkOverview(Screen):
 
 	def checkInternet(self):
 		def checkInternetCallback():
-			self.internetChecked = True
-			if "adapterList" in self:  # This callback comes from a another thread and this screen may close before it uses the callback.
+			if "adapterList" in self:
+				self.internetChecked = True
 				self.refreshAdapters()
 
 		if not self.internetChecked:
 			networkManager.checkConnectionInternet(callback=checkInternetCallback)
 
 	def refreshAdapters(self):
+		# Network actions may finish after Screen.doClose() has removed the widgets.
+		if "adapterList" not in self:
+			return
 		oldGateways = {x[self.indexAdapter].name: x[self.indexAdapter].netInfo.gateway for x in self["adapterList"].getList() if x[self.indexAdapter] is not None}
 		newGateways = {name: adapter.netInfo.gateway for name, adapter in networkManager.getAdapters().items()}
 		if oldGateways != newGateways:
@@ -327,6 +330,8 @@ class NetworkOverview(Screen):
 				self.buildSaved(preserveSelection=True)
 
 	def buildAdapters(self):
+		if "adapterList" not in self:
+			return
 		self["adapterList"].setList(self.buildAdapterRows())
 		if self["adapterList"].count() > 1:
 			self["adapterList"].index = 1
@@ -719,8 +724,9 @@ class NetworkOverview(Screen):
 
 	def toggleAdapter(self, adapter: Adapter):
 		def toggleAdapterCallback():
-			self.refreshAdapters()
-			self.session.showInfo(_("Network adapter enabled.") if adapter.adapterEnabled else _("Network adapter disabled."))
+			if "adapterList" in self:
+				self.refreshAdapters()
+				self.session.showInfo(_("Network adapter enabled.") if adapter.adapterEnabled else _("Network adapter disabled."))
 
 		adapter.adapterEnabled = not adapter.adapterEnabled
 		change = CHANGE_ADAPTER_ENABLED if adapter.adapterEnabled else CHANGE_ADAPTER_DISABLED
@@ -733,8 +739,9 @@ class NetworkOverview(Screen):
 
 	def toggleSaved(self, adapter: Adapter, connection: Connection):
 		def toggleSavedCallback(*_args):
-			self.refreshAdapters()
-			self.session.showInfo(_("Saved Wi-Fi network connection enabled.") if connection.enabled else _("Saved Wi-Fi network connection disabled."))
+			if "adapterList" in self:
+				self.refreshAdapters()
+				self.session.showInfo(_("Saved Wi-Fi network connection enabled.") if connection.enabled else _("Saved Wi-Fi network connection disabled."))
 
 		if connection.enabled:
 			wasLive = self.isConnectionLive(adapter, connection)
