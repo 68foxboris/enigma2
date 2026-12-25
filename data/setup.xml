@@ -37,27 +37,31 @@
 	<setup key="audio_setup" title="Audio Settings">
 		<!-- This is just a placeholder, the Videomode plugin implements this sub menu. -->
 	</setup>
-	<setup key="AutoLanguage" title="Auto Language Settings">
-		<item level="0" text="Audio language selection 1" description="Configure the first audio language (highest priority).">config.autolanguage.audio_autoselect1</item>
-		<item level="0" text="Audio language selection 2" conditional="config.autolanguage.audio_autoselect1.value" description="Configure the second audio language.">config.autolanguage.audio_autoselect2</item>
-		<item level="1" text="Audio language selection 3" conditional="config.autolanguage.audio_autoselect2.value" description="Configure the third audio language.">config.autolanguage.audio_autoselect3</item>
-		<item level="1" text="Audio language selection 4" conditional="config.autolanguage.audio_autoselect3.value" description="Configure the fourth audio language.">config.autolanguage.audio_autoselect4</item>
-		<item level="1" text="Prefer AC3 track" description="When enabled, the receiver will select an AC3 track (when available).">config.autolanguage.audio_defaultac3</item>
-		<item level="1" text="Prefer AC3+ track" description="When enabled, the receiver will select an AC3+ track (when available).">config.autolanguage.audio_defaultddp</item>
-		<item level="1" text="Prefer audio track stored by service" description="When enabled, the receiver will automatically use the audio track which you selected before.">config.autolanguage.audio_usecache</item>
-		<item level="0" text="Subtitle language selection 1" description="Configure the first subtitle language (highest priority).">config.autolanguage.subtitle_autoselect1</item>
-		<item level="1" text="Subtitle language selection 2" conditional="config.autolanguage.subtitle_autoselect1.value" description="Configure the second subtitle language.">config.autolanguage.subtitle_autoselect2</item>
-		<item level="1" text="Subtitle language selection 3" conditional="config.autolanguage.subtitle_autoselect2.value" description="Configure the third subtitle language.">config.autolanguage.subtitle_autoselect3</item>
-		<item level="1" text="Subtitle language selection 4" conditional="config.autolanguage.subtitle_autoselect3.value" description="Configure the fourth subtitle language.">config.autolanguage.subtitle_autoselect4</item>
-		<item level="1" text="Allow subtitle language to equal audio language" conditional="config.autolanguage.subtitle_autoselect1.value" description="Usually when the subtitle language is the same as the audio language, the subtitles will not be used. Enable this option to allow these subtitles to be used.">config.autolanguage.equal_languages</item>
-		<item level="0" text="Allow subtitles for hearing impaired" description="When enabled, subtitles for the hearing impaired can be used.">config.autolanguage.subtitle_hearingimpaired</item>
-		<item level="1" text="Prefer subtitles for hearing impaired" description="When enabled, subtitles for the hearing impaired will be preferred over normal subtitles, when both types are available.">config.autolanguage.subtitle_defaultimpaired</item>
-		<item level="1" text="Prefer graphical DVB subtitles" description="When enabled, graphical DVB subtitles are preferred over teletext subtitles, when both types are available.">config.autolanguage.subtitle_defaultdvb</item>
-		<item level="1" text="Prefer subtitles stored by service" description="When enabled, the receiver will automatically use the subtitles which you selected before.">config.autolanguage.subtitle_usecache</item>
-		<item level="1" text="EPG language selection 1" description="Configure the primary EPG language.">config.autolanguage.audio_epglanguage</item>
-		<item level="1" text="EPG language selection 2" conditional="config.autolanguage.audio_epglanguage.value" description="Configure the secondary EPG language.">config.autolanguage.audio_epglanguage_alternative</item>
+	<setup key="AutoLanguage" title="Auto Language Settings" level="1" showOpenWebif="yes">
+		<item level="1" text="Audio Language And Track Selection" />
+		<item level="1" text="Audio language selection 1" description="Configure the first audio language (highest priority)." indent="1">config.autolanguage.audio_autoselect1</item>
+		<item level="1" text="Audio language selection 2" description="Configure the second audio language." indent="1">config.autolanguage.audio_autoselect2</item>
+		<item level="1" text="Audio language selection 3" description="Configure the third audio language." indent="1">config.autolanguage.audio_autoselect3</item>
+		<item level="1" text="Audio language selection 4" description="Configure the fourth audio language." indent="1">config.autolanguage.audio_autoselect4</item>
+		<item level="1" text="Prefer AC3 track" description="When enabled, the receiver will select an AC3 track (when available)." indent="1">config.autolanguage.audio_defaultac3</item>
+		<item level="1" text="Prefer AC3+ track" description="When enabled, the receiver will select an AC3+ track (when available)." indent="1">config.autolanguage.audio_defaultddp</item>
+		<item level="1" text="Prefer audio track stored by service" description="When enabled, the receiver will automatically use the audio track which you selected before." indent="1">config.autolanguage.audio_usecache</item>
+		<item level="1" text="Subtitle Language And Selection" />
+		<item level="1" text="Subtitle language selection 1" description="Configure the first subtitle language (highest priority)." indent="1">config.autolanguage.subtitle_autoselect1</item>
+		<item level="1" text="Subtitle language selection 2" description="Configure the second subtitle language." indent="1">config.autolanguage.subtitle_autoselect2</item>
+		<item level="1" text="Subtitle language selection 3" description="Configure the third subtitle language." indent="1">config.autolanguage.subtitle_autoselect3</item>
+		<item level="1" text="Subtitle language selection 4" description="Configure the fourth subtitle language." indent="1">config.autolanguage.subtitle_autoselect4</item>
+		<item level="1" text="Allow subtitle language to equal audio language" description="Usually when the subtitle language is the same as the audio language, the subtitles will not be used. Enable this option to allow these subtitles to be used." conditional="config.autolanguage.subtitle_autoselect1.value" indent="1">config.autolanguage.equal_languages</item>
+		<item level="1" text="Allow subtitles for hearing impaired" description="When enabled, subtitles for the hearing impaired can be used." indent="1">config.autolanguage.subtitle_hearingimpaired</item>
+		<item level="1" text="Prefer subtitles for hearing impaired" description="When enabled, subtitles for the hearing impaired will be preferred over normal subtitles, when both types are available." indent="1">config.autolanguage.subtitle_defaultimpaired</item>
+		<item level="1" text="Prefer graphical DVB subtitles" description="When enabled, graphical DVB subtitles are preferred over teletext subtitles, when both types are available." indent="1">config.autolanguage.subtitle_defaultdvb</item>
+		<item level="1" text="Prefer subtitles stored by service" description="When enabled, the receiver will automatically use the subtitles which you selected before." indent="1">config.autolanguage.subtitle_usecache</item>
+		<item level="1" text="EPG Language" />
+		<item level="1" text="EPG language selection 1" description="Configure the primary EPG language." indent="1">config.autolanguage.audio_epglanguage</item>
+		<item level="1" text="EPG language selection 2" description="Configure the secondary EPG language." indent="1">config.autolanguage.audio_epglanguage_alternative</item>
 	</setup>
-	<setup key="ChannelSelection" title="Channel Selection Settings">
+	<setup key="ChannelSelection" title="Channel Selection Settings" showOpenWebif="yes">
+		<item level="0" text="General Channel Selection" />
 		<item text="Channel Selection Screen" description="Select the screen layout, from the options provided by the skin, to be used for the ChannelSelection screen." conditional="len(config.channelSelection.screenStyle.choices) > 1">config.channelSelection.screenStyle</item>
 		<item text="Channel Selection List" description="Select the layout of the information in the services list, from the options provided by the skin, displayed within the ChannelSelection screen." conditional="config.channelSelection.screenStyle.value">config.channelSelection.widgetStyle</item>
 		<item level="0" text="Include CI assignment" description="Set CI assignment for detection of available services.">config.misc.use_ci_assignment</item>
@@ -158,61 +162,68 @@
 			<item level="0" text="Time separator" description="Select the separator between the time elements." indent="1">config.usage.time.separator</item>
 		</if>
 	</setup>
-	<setup key="Display" title="Display Settings">
-		<item level="0" text="Clone TV screen to LCD" description="Shows live tv or informations on LCD." requires="LcdLiveTV">config.lcd.showTv</item>
-		<item level="0" text="Brightness" description="Configure the brightness level of the front panel display.">config.lcd.bright</item>
-		<item level="0" text="Brightness (Dimmed)" description="Configure the brightness level of the front panel display for dimmed operation.">config.lcd.dimbright</item>
-		<item level="0" text="Dim delay" description="Dim the LCD after specified time.">config.lcd.dimdelay</item>
+	<setup key="Display" title="Display Settings" showOpenWebif="yes">
+		<item level="0" text="Brightness And Contrast" />
+		<item level="0" text="Clone TV screen to LCD" description="Shows live tv or informations on LCD." requires="LcdLiveTV" indent="1">config.lcd.showTv</item>
+		<item level="0" text="Brightness" description="Configure the brightness level of the front panel display." indent="1">config.lcd.bright</item>
+		<item level="0" text="Brightness (Dimmed)" description="Configure the brightness level of the front panel display for dimmed operation." indent="1">config.lcd.dimbright</item>
+		<item level="0" text="Dim delay" description="Dim the LCD after specified time." indent="1">config.lcd.dimdelay</item>
 		<item level="0" text="Contrast" description="Configure the contrast level of the front panel display.">config.lcd.contrast</item>
-		<item level="0" text="Standby" description="Configure the brightness level of the front panel display during standby.">config.lcd.standby</item>
-		<item level="0" text="LED Normal" description="LED brightness during normal operations.">config.lcd.ledbrightness</item>
-		<item level="0" text="LED Standby" description="LED brightness during Standby.">config.lcd.ledbrightnessstandby</item>
-		<item level="0" text="LED Deep Standby" description="LED brightness during Deep Standby.">config.lcd.ledbrightnessdeepstandby</item>
-		<item level="0" text="Turn on the power LED" description="Power LED can be turned on or off here." requires="PowerLed">config.usage.lcd_powerled</item>
+		<item level="0" text="Standby" description="Configure the brightness level of the front panel display during standby." indent="1">config.lcd.standby</item>
+		<item level="0" text="LED Indicators" />
+		<item level="0" text="LED Normal" description="LED brightness during normal operations." indent="1">config.lcd.ledbrightness</item>
+		<item level="0" text="LED Standby" description="LED brightness during Standby." indent="1">config.lcd.ledbrightnessstandby</item>
+		<item level="0" text="LED Deep Standby" description="LED brightness during Deep Standby." indent="1">config.lcd.ledbrightnessdeepstandby</item>
+		<item level="0" text="Turn on the power LED" description="Power LED can be turned on or off here." requires="PowerLed" indent="1">config.usage.lcd_powerled</item>
 		<item level="0" text="Blink the power LED while recording" description="Enable blinking of the power LED during recordings." requires="PowerLedRecordingBlink" indent="1">config.usage.powerLEDRecordingBlink</item>
-		<item level="0" text="Turn on the control LED" description="Control LED can be turned on or off here." requires="PowerLed2">config.usage.lcd_powerled2</item>
-		<item level="0" text="Power LED State in Standby" description="Power LED state during Standby." requires="StandbyPowerLed">config.usage.lcd_standbypowerled</item>
-		<item level="0" text="Power LED State in Deep Standby" description="Power LED state during Deep Standby." requires="SuspendPowerLed">config.usage.lcd_deepstandbypowerled</item>
-		<item level="0" text="Operating LED status while running" description="With this option you can switch the LED color or deactivate the LED." requires="LEDPowerColor">config.usage.lcd_ledpowercolor</item>
-		<item level="0" text="Operating LED status in Standby" description="With this option you can switch the LED color or deactivate the LED." requires="LEDStandbyColor">config.usage.lcd_ledstandbycolor</item>
-		<item level="0" text="Operating LED status in Deep Standby" description="With this option you can switch the LED color or deactivate the LED." requires="LEDSuspendColor">config.usage.lcd_ledsuspendcolor</item>
-		<item level="0" text="Status of the display during operation" description="With this option you can switch off the display during operation." requires="Power4x7On">config.usage.lcd_power4x7on</item>
-		<item level="0" text="Status of the display in Standby" description="With this option you can switch off the display in Standby." requires="Power4x7Standby">config.usage.lcd_power4x7standby</item>
-		<item level="0" text="Status of the display in Deep Standby" description="With this option you can switch off the display in Deep Standby." requires="Power4x7Suspend">config.usage.lcd_power4x7suspend</item>
-		<item level="0" text="Show in Standby" description="This option allows you to choose if the display shows the time or nothing in Standby." requires="7segment">config.usage.show_in_standby</item>
-		<item level="0" text="Show during operation" description="This option allows you to choose if the display shows the time, channel number or nothing during operation." requires="7segment">config.usage.show_in_operation</item>
-		<item level="0" text="Scroll repeats" description="Number of repeating text on display." requires="VFD_scroll_repeats">config.usage.vfd_scroll_repeats</item>
-		<item level="2" text="Scroll delay" description="Delay in miliseconds between scrolling characters on display." requires="VFD_scroll_delay">config.usage.vfd_scroll_delay</item>
-		<item level="2" text="Initial scroll delay" description="Delay in miliseconds before start of scrolling text on display." requires="VFD_initial_scroll_delay">config.usage.vfd_initial_scroll_delay</item>
-		<item level="2" text="Final scroll delay" description="Delay in miliseconds after finish scrolling text on display." requires="VFD_final_scroll_delay">config.usage.vfd_final_scroll_delay</item>
+		<item level="0" text="Turn on the control LED" description="Control LED can be turned on or off here." requires="PowerLed2" indent="1">config.usage.lcd_powerled2</item>
+		<item level="0" text="Power LED State in Standby" description="Power LED state during Standby." requires="StandbyPowerLed" indent="1">config.usage.lcd_standbypowerled</item>
+		<item level="0" text="Power LED State in Deep Standby" description="Power LED state during Deep Standby." requires="SuspendPowerLed" indent="1">config.usage.lcd_deepstandbypowerled</item>
+		<item level="0" text="Operating LED status while running" description="With this option you can switch the LED color or deactivate the LED." requires="LEDPowerColor" indent="1">config.usage.lcd_ledpowercolor</item>
+		<item level="0" text="Operating LED status in Standby" description="With this option you can switch the LED color or deactivate the LED." requires="LEDStandbyColor" indent="1">config.usage.lcd_ledstandbycolor</item>
+		<item level="0" text="Operating LED status in Deep Standby" description="With this option you can switch the LED color or deactivate the LED." requires="LEDSuspendColor" indent="1">config.usage.lcd_ledsuspendcolor</item>
+		<item level="0" text="Display Power And Content" />
+		<item level="0" text="Status of the display during operation" description="With this option you can switch off the display during operation." requires="Power4x7On" indent="1">config.usage.lcd_power4x7on</item>
+		<item level="0" text="Status of the display in Standby" description="With this option you can switch off the display in Standby." requires="Power4x7Standby" indent="1">config.usage.lcd_power4x7standby</item>
+		<item level="0" text="Status of the display in Deep Standby" description="With this option you can switch off the display in Deep Standby." requires="Power4x7Suspend" indent="1">config.usage.lcd_power4x7suspend</item>
+		<item level="0" text="Show in Standby" description="This option allows you to choose if the display shows the time or nothing in Standby." requires="7segment" indent="1">config.usage.show_in_standby</item>
+		<item level="0" text="Show during operation" description="This option allows you to choose if the display shows the time, channel number or nothing during operation." requires="7segment" indent="1">config.usage.show_in_operation</item>
+		<item level="1" text="Display Scrolling" />
+		<item level="0" text="Scroll repeats" description="Number of repeating text on display." requires="VFD_scroll_repeats" indent="1">config.usage.vfd_scroll_repeats</item>
+		<item level="2" text="Scroll delay" description="Delay in miliseconds between scrolling characters on display." requires="VFD_scroll_delay" indent="1">config.usage.vfd_scroll_delay</item>
+		<item level="2" text="Initial scroll delay" description="Delay in miliseconds before start of scrolling text on display." requires="VFD_initial_scroll_delay" indent="1">config.usage.vfd_initial_scroll_delay</item>
+		<item level="2" text="Final scroll delay" description="Delay in miliseconds after finish scrolling text on display." requires="VFD_final_scroll_delay" indent="1">config.usage.vfd_final_scroll_delay</item>
 		<if requires="GraphicLCD">
-			<item level="1" text="LCD scroll speed" description="Set the scrolling speed of text on the front display.">config.usage.lcd_scroll_speed</item>
-			<item level="1" text="Time for next LCD scrolling" description="If the text is too long to be displayed on the front panel, it will be repeated (number of times).">config.usage.lcd_scroll_delay</item>
+			<item level="1" text="LCD scroll speed" description="Set the scrolling speed of text on the front display." indent="1">config.usage.lcd_scroll_speed</item>
+			<item level="1" text="Time for next LCD scrolling" description="If the text is too long to be displayed on the front panel, it will be repeated (number of times)." indent="1">config.usage.lcd_scroll_delay</item>
 		</if>
 		<if requires="LCDMiniTV">
-			<item level="1" text="Show MiniTV in the Front Display" description="You can Display MiniTV with or without OSD Menu.">config.lcd.modeminitv</item>
-			<item level="1" text="Show PiP in the Front Display" description="You can Display PiP with or without OSD Menu." requires="PIPAvailable">config.lcd.modepip</item>
-			<item level="1" text="Set Framerate for MiniTV" description="Lower Framerate saves CPU Time.">config.lcd.fpsminitv</item>
+			<item level="1" text="MiniTV And PiP" />
+			<item level="1" text="Show MiniTV in the Front Display" description="You can Display MiniTV with or without OSD Menu." indent="1">config.lcd.modeminitv</item>
+			<item level="1" text="Show PiP in the Front Display" description="You can Display PiP with or without OSD Menu." requires="PIPAvailable" indent="1">config.lcd.modepip</item>
+			<item level="1" text="Set Framerate for MiniTV" description="Lower Framerate saves CPU Time." indent="1">config.lcd.fpsminitv</item>
 		</if>
+		<item level="0" text="Recording And Status Indicators" />
 		<item level="0" text="Blink the display while recording" description="Blink the entire front panel display during recordings. This does not affect the REC symbol or the clock separator." requires="DisplayRecordingBlink" indent="1">config.lcd.blinkDuringRecording</item>
 		<if requires="LCDSKIN">
-			<item level="1" text="REC Symbol in use" description="Enable blinking rec symbol on the LCD Display.">config.usage.blinking_rec_symbol_during_recording</item>
-			<item level="1" text="REC Symbol in Standby" description="Enable blinking rec symbol on the LCD Display in Standby.">config.usage.blinking_display_clock_during_recording</item>
+			<item level="1" text="REC Symbol in use" description="Enable blinking rec symbol on the LCD Display." indent="1">config.usage.blinking_rec_symbol_during_recording</item>
+			<item level="1" text="REC Symbol in Standby" description="Enable blinking rec symbol on the LCD Display in Standby." indent="1">config.usage.blinking_display_clock_during_recording</item>
 		</if>
-		<item level="2" text="Use 12 characters display mode" description="If enabled, display shows 12 chars instead 8, but in latin-1/translit only." requires="hasXcoreVFD">config.usage.vfd_xcorevfd</item>
-		<item level="1" text="Show Display Icons" description="Allows you to enable/disable displaying icons on the frontpanel.">config.lcd.mode</item>
+		<item level="2" text="Use 12 characters display mode" description="If enabled, display shows 12 chars instead 8, but in latin-1/translit only." requires="hasXcoreVFD" indent="1">config.usage.vfd_xcorevfd</item>
+		<item level="1" text="Show Display Icons" description="Allows you to enable/disable displaying icons on the frontpanel." indent="1">config.lcd.mode</item>
 		<if requires="ConfigDisplay">
-			<item level="1" text="Show time remaining/elapsed" description="This option allows you to choose how to display the remaining time, the elapsed time, or both.">config.usage.swap_time_remaining_on_vfd</item>
-			<item level="1" text="Show transponder remaining/elapsed as" description="This option allows you to choose how to display the remaining/elapsed time for live TV.">config.usage.swap_time_display_on_vfd</item>
-			<item level="1" text="Show Media playback remaining/elapsed as" description="This option allows you to choose how to display the remaining/elapsed time for media playback.">config.usage.swap_media_time_display_on_vfd</item>
-			<item level="0" text="Show time elapsed as positive" description="This option allows you to choose how to display elapsed time, as + or -.">config.usage.elapsed_time_positive_vfd</item>
+			<item level="1" text="Show time remaining/elapsed" description="This option allows you to choose how to display the remaining time, the elapsed time, or both." indent="1">config.usage.swap_time_remaining_on_vfd</item>
+			<item level="1" text="Show transponder remaining/elapsed as" description="This option allows you to choose how to display the remaining/elapsed time for live TV." indent="1">config.usage.swap_time_display_on_vfd</item>
+			<item level="1" text="Show Media playback remaining/elapsed as" description="This option allows you to choose how to display the remaining/elapsed time for media playback." indent="1">config.usage.swap_media_time_display_on_vfd</item>
+			<item level="0" text="Show time elapsed as positive" description="This option allows you to choose how to display elapsed time, as + or -." indent="1">config.usage.elapsed_time_positive_vfd</item>
 		</if>
 		<item level="0" text="Power On Display" description="This option allows you to Power Off the display." conditional="BoxInfo.getItem('ConfigDisplay') or BoxInfo.getItem('machinebuild') in ('gtcombo', 'gtxcombo')" indent="1">config.lcd.power</item>
 		<if requires="ConfigDisplay">
 			<item level="0" text="Show HDMI-Output Res" description="Show HDMI Output Resolution.">config.lcd.showoutputresolution</item>
 			<item level="0" text="Show HDD progress" description="Disable the HDD Process on VFD.">config.lcd.hdd</item>
-			<item level="1" text="Scrolling speed (software renderer)" description="Set the scrolling speed of text on the front display, this is used by software renderer in some skins.">config.lcd.scrollSpeed</item>
-			<item level="1" text="Scrolling delay (software renderer)" description="Set the delay time between repeated loops, this is used by software renderer in some skins.">config.lcd.scrollDelay</item>
+			<item level="1" text="Software Display Scrolling" />
+			<item level="1" text="Scrolling speed (software renderer)" description="Set the scrolling speed of text on the front display, this is used by software renderer in some skins." indent="1">config.lcd.scrollSpeed</item>
+			<item level="1" text="Scrolling delay (software renderer)" description="Set the delay time between repeated loops, this is used by software renderer in some skins." indent="1">config.lcd.scrollDelay</item>
 		</if>
 	</setup>
 	<setup key="DNS" title="DNS Settings">
@@ -279,7 +290,7 @@
 		<item level="0" text="Enabled" description="Enable or disable using HDMI-CEC.">config.hdmicec.enabled</item>
 		<if conditional="config.hdmicec.enabled.value">
 			<item level="0" text="Advanced Settings" description="Enable the advanced HDMI-CEC setting options.">config.hdmicec.advanced_settings</item>
-			<item level="0" text="TV power"></item>
+			<item level="0" text="TV Power" />
 			<item level="0" text="Regard Deep Standby as Standby" description="Set to 'Yes' to enable sending the same TV commands for Deep Standby as for regular Standby.">config.hdmicec.handle_deepstandby_events</item>
 			<item level="0" text="Wait for timesync at startup" description="If the Deep Standby workaround is enabled wait until the system time is synchronized. Depending on the requirement the device wake up will continuing after a maximum of 2 minutes." conditional="config.hdmicec.advanced_settings.value and config.hdmicec.handle_deepstandby_events.value and config.workaround.deeprecord.value">config.hdmicec.deepstandby_waitfortimesync</item>
 			<item level="0" text="Put TV in Standby" description="Automatically put the TV in Standby whenever the receiver goes into Standby or Deep Standby.">config.hdmicec.control_tv_standby</item>
@@ -299,12 +310,12 @@
 				<item level="0" text="Process action from TV" description="Select the receiver action when the TV switches away from the receiver input.">config.hdmicec.handle_tv_input</item>
 				<item level="0" text="Time delay until Standby or Deep Standby" description="'Handle Standby from TV' has a higher priority than 'Handle input from TV'." conditional="config.hdmicec.handle_tv_standby.value != 'disabled' or config.hdmicec.handle_tv_input.value != 'disabled'">config.hdmicec.handle_tv_delaytime</item>
 			</if>
-			<item level="0" text="AV receiver, soundbar and remote"></item>
+			<item level="0" text="AV Receiver, Soundbar And Remote" />
 			<item level="0" text="Use TV remote control" description="Allows the TV remote to be used to control the receiver.">config.hdmicec.report_active_menu</item>
 			<item level="0" text="Forward volume keys" description="Volume keys on the receiver remote will control the TV, AV receiver or soundbar volume over HDMI-CEC. If this feature is not supported the volume keys have no function!">config.hdmicec.volume_forwarding</item>
 			<item level="0" text="Put your AV Receiver or Soundbar in Standby" description="When enabled, the connected AV receiver or soundbar will automatically be switched off.">config.hdmicec.control_receiver_standby</item>
 			<item level="0" text="Wake up your AV Receiver or Soundbar from Standby" description="When enabled, the connected AV receiver or soundbar will automatically be switched on.">config.hdmicec.control_receiver_wakeup</item>
-			<item level="0" text="Timing and diagnostics"></item>
+			<item level="0" text="Timing And Diagnostics" />
 			<item level="0" text="Minimum send interval" description="Optional delay between CEC commands when sending a series of commands. Leave disabled unless a device requires slower transmission.">config.hdmicec.minimum_send_interval</item>
 			<if conditional="config.hdmicec.advanced_settings.value">
 				<item level="0" text="Repeat the sent standby and wake up commands" description="Try to send repeated commands if not all commands were executed (e.g. TV wake up, but not switched to correct input).">config.hdmicec.messages_repeat</item>
@@ -333,7 +344,7 @@
 		<item level="0" text="Use Harddisk Hardware Standby Timer" description="Option to enable the Hardware Standby Timer.">config.usage.hdd_timer</item>
 		<item level="2" text="Show unknown devices" description="Enable this option to show unknown storage devices in device manager.">config.usage.showUnknownDevices</item>
 	</setup>
-	<setup key="HDMIRecord" title="HDMI Recording Setup">
+	<setup key="HDMIRecord" title="HDMI Recording Setup" showOpenWebif="yes">
 		<item level="0" text="Bitrate" description="Bitrate of the video encoder. Larger values improves quality and increases file size.">config.hdmirecord.bitrate</item>
 		<item level="0" text="Width" description="The width of the picture. The input will be scaled to match this value.">config.hdmirecord.width</item>
 		<item level="0" text="Height" description="The height of the picture. The input will be scaled to match this value.">config.hdmirecord.height</item>
@@ -345,7 +356,7 @@
 		<item level="0" text="Target location" description="Choose the target location for the slots.">self.kexecSlotManagerLocation</item>
 		<item level="0" text="Slot count" description="Choose the amount of additional slots." conditional="self.kexecSlotManagerLocation.value">self.kexecSlotManagerSlots</item>
 	</setup>
-	<setup key="Keyboard" title="Keyboard Settings" showOpenWebif="1">
+	<setup key="Keyboard" title="Keyboard Settings" showOpenWebif="yes">
 		<item level="0" text="Keyboard" description="Select the type of keyboard connected to the %s %s.">config.inputDevices.keyboardsIndex</item>
 		<item level="2" text="Long press delay threshold" description="This setting allows you to increase or decrease the number of key repeats required to trigger a long press on the remote control or keyboard.">config.misc.longkey_threshold</item>
 	</setup>
@@ -361,48 +372,48 @@
 		<item level="0" text="Locale list sort order" description="Sort order for the language list.">config.locales.localesSortBy</item>
 	</setup>
 	<setup key="Logs" title="Logs Settings" level="2" showOpenWebif="yes">
-		<item level="2" text="Debug Log Content" />
-		<item level="2" text="Logs location" description="Choose the location for crash and debug logs." indent="1">config.crash.debug_path</item>
-		<item level="2" text="Limit debug log size (MB)" description="Allows you to set the maximum size of the Debug log size (MB). When that size is reached, a new file will be created." indent="1">config.crash.debugloglimit</item>
-		<item level="2" text="Maximum space used (MB)" description="If logs are using the set maximum space used the eldest will be deleted." indent="1">config.crash.sizeloglimit</item>
-		<item level="2" text="Maximum no of days" description="Logs older then the set no of days will be deleted." indent="1">config.crash.daysloglimit</item>
-		<item level="2" text="Enable debug log *" description="Allows you to enable the debug log. They contain very detailed information of everything the system does." indent="1">config.crash.debugLevel</item>
-		<item level="2" text="Debug log time format *" description="This sets the prefix for each line in the debug log. The 'Boot time' is the number of seconds since your %s %s was last booted." indent="1">config.crash.debugTimeFormat</item>
+		<item level="2" text="Debug Log Files" />
+		<item level="2" text="Log file location" description="Choose the location for crash and debug log files." restart="gui" indent="1">config.crash.debug_path</item>
+		<item level="2" text="Log file size limit" description="Select the maximum size of any single log file. Larger files are trimmed regularly by removing the oldest entries." indent="1">config.crash.debugloglimit</item>
+		<item level="2" text="Log file quota" description="When the sum of the log file sizes exceeds the selected quota the oldest log files will be deleted until the quota limit is restored." indent="1">config.crash.sizeloglimit</item>
+		<item level="2" text="Log file retention" description="Log files older than the retention period will be deleted." indent="1">config.crash.daysloglimit</item>
+		<item level="2" text="Enable debug log" description="When enabled, log files will be created. Log files contain detailed information documenting most of the system actions and functions. These logs can assist the developers to find and fix issues in the system." restart="gui" indent="1">config.crash.debugLevel</item>
+		<item level="2" text="Debug log time format" description="Set the time prefix for each line in the log file. The 'Boot time' is the number of seconds since your %s %s was last booted." restart="gui" indent="1">config.crash.debugTimeFormat</item>
 		<!-- <if conditional="config.crash.debugLevel.value"> -->
-		<item level="2" text="Include action map data" description="Enable this option to add action map / remote control mapping data to the debug log file." indent="1">config.crash.debugActionMaps</item>
-		<item level="2" text="Include bouquet DB data" description="Enable this option to add bouquet database information to the debug log file." restart="gui" indent="1">config.crash.debugDVBDB</item>
-		<item level="2" text="Include DAB+ data" description="Enable this option to add detailed DAB+ receiver, packet, MOT and SPI information to the debug log file." restart="gui" indent="1">config.crash.debugDAB</item>
-		<item level="2" text="Include DVB details" description="Enable this option to add extra DVB details to the debug log file." restart="gui" indent="1">config.crash.debugDVB</item>
-		<item level="2" text="Include DVB scan data" description="Enable this option to add extra DVB scan data to the debug log file." restart="gui" indent="1">config.crash.debugDVBScan</item>
-		<item level="2" text="Include DVB timesync data" description="Enable this option to add extra DVB time sync data to the debug log file." restart="gui" indent="1">config.crash.debugDVBTime</item>
-		<item level="2" text="Include international data *" description="Enable this option to add international language and country load information detected during system boot to the debug log file." indent="1">config.crash.debugInternational</item>
-		<item level="2" text="Include keyboard data" description="Enable this option to add keyboard key map data to the debug log file." indent="1">config.crash.debugKeyboards</item>
-		<item level="2" text="Include MultiBoot data *" description="Enable this option to add MultiBoot information detected during system boot to the debug log file." indent="1">config.crash.debugMultiBoot</item>
-		<item level="2" text="Include network data" description="Enable this option to add network information to the debug log file." restart="gui" indent="1">config.crash.debugNetwork</item>
-		<item level="2" text="Include opkg output data" description="Enable this option to add opkg output data to the debug log file." indent="1">config.crash.debugOpkg</item>
-		<item level="2" text="Include remote control data" description="Enable this option to add remote control data to the debug log file." indent="1">config.crash.debugRemoteControls</item>
-		<item level="2" text="Include screen load data" description="Enable this option to add screen names and resolution data to the debug log file." indent="1">config.crash.debugScreens</item>
-		<item level="2" text="Include SEC/DiSEqC data" description="Enable this option to add verbose SEC/DiSEqC debug data to the debug log file." indent="1">config.crash.debugSec</item>
-		<item level="2" text="Include seek data" description="Enable this option to add seek/time shift debugging data to the debug log file." indent="1">config.crash.debugSeek</item>
-		<item level="2" text="Include storage device data" description="Enable this option to add storage device information detected during system boot and hot plug events to the debug log file." indent="1">config.crash.debugStorage</item>
-		<item level="2" text="Include teletext details" description="Enable this option to add extra teletext details to the debug log file." restart="gui" indent="1">config.crash.debugTeletext</item>
-		<item level="2" text="Include text encoding data" description="Enable this option to add text encoding information to the debug log file." restart="gui" indent="1">config.crash.debugTextEncoding</item>
-		<item level="2" text="Include timer data" description="Enable this option to add timer debugging data to the debug log file." indent="1">config.crash.debugTimers</item>
+		<item level="2" text="Include action map data" description="When enabled, action map data will be added to the debug log file." indent="1">config.crash.debugActionMaps</item>
+		<item level="2" text="Include bouquet DB data" description="When enabled, bouquet database information will be added to the debug log file." restart="gui" indent="1">config.crash.debugDVBDB</item>
+		<item level="2" text="Include DAB+ data" description="When enabled, detailed DAB+ receiver, packet, MOT and SPI information will be added to the debug log file." restart="gui" indent="1">config.crash.debugDAB</item>
+		<item level="2" text="Include DVB details" description="When enabled, extra DVB details will be added to the debug log file." restart="gui" indent="1">config.crash.debugDVB</item>
+		<item level="2" text="Include DVB scan data" description="When enabled, extra DVB scan data will be added to the debug log file." restart="gui" indent="1">config.crash.debugDVBScan</item>
+		<item level="2" text="Include DVB timesync data" description="When enabled, extra DVB time sync data will be added to the debug log file." restart="gui" indent="1">config.crash.debugDVBTime</item>
+		<item level="2" text="Include international data" description="When enabled, international language and country information detected during system boot will be added to the debug log file." restart="gui" indent="1">config.crash.debugInternational</item>
+		<item level="2" text="Include keyboard key map data" description="When enabled, available keyboard key map file details will be added to the debug log file." indent="1">config.crash.debugKeyboards</item>
+		<item level="2" text="Include MultiBoot data" description="When enabled, MultiBoot information detected during system boot will be added to the debug log file." restart="gui" indent="1">config.crash.debugMultiBoot</item>
+		<item level="2" text="Include network data" description="When enabled, network information will be added to the debug log file." restart="gui" indent="1">config.crash.debugNetwork</item>
+		<item level="2" text="Include opkg output data" description="When enabled, opkg package manager output data will be added to the debug log file." indent="1">config.crash.debugOpkg</item>
+		<item level="2" text="Include remote control data" description="When enabled, remote control definition and mapping data will be added to the debug log file." indent="1">config.crash.debugRemoteControls</item>
+		<item level="2" text="Include screen load data" description="When enabled, screen names and resolution data will be added to the debug log file." indent="1">config.crash.debugScreens</item>
+		<item level="2" text="Include SEC/DiSEqC data" description="When enabled, SEC/DiSEqC debug data will be added to the debug log file." indent="1">config.crash.debugSec</item>
+		<item level="2" text="Include seek data" description="When enabled, seek/time shift debugging data will be added to the debug log file." restart="gui" indent="1">config.crash.debugSeek</item>
+		<item level="2" text="Include storage device data" description="When enabled, storage device information detected during system boot and hot plug events will be added to the debug log file." indent="1">config.crash.debugStorage</item>
+		<item level="2" text="Include teletext details" description="When enabled, extra teletext details will be added to the debug log file." restart="gui" indent="1">config.crash.debugTeletext</item>
+		<item level="2" text="Include text encoding data" description="When enabled, text encoding information will be added to the debug log file." restart="gui" indent="1">config.crash.debugTextEncoding</item>
+		<item level="2" text="Include timer data" description="When enabled, timer debugging data will be added to the debug log file." restart="gui" indent="1">config.crash.debugTimers</item>
 		<!-- </if> -->
-		<item level="2" text="Show Log Manager in Extension Menu" description="Allows you to show/hide Log Manager in the Extension Menu screen (BLUE button)." indent="1">config.logmanager.showinextensions</item>
+		<item level="2" text="Show Log Manager in Extensions" description="When enabled, show the Log Manager option in the Extensions screen." indent="1">config.logmanager.showinextensions</item>
 		<item level="2" text="Crash Handling" />
-		<item level="2" text="Handle Python crashes" description="Try to prevent reboots for software errors and maintain of the availability for the receiver." indent="1">config.crash.bsodpython</item>
-		<item level="2" text="Show crash info on screen and write crash log for x times" description="If 'never', will write crash log despite that for the first crash." requires="config.crash.bsodpython" indent="1">config.crash.bsodhide</item>
-		<item level="2" text="Restart GUI after x crashes" description="If 'never', will force restart despite that after 100 crashes." requires="config.crash.bsodpython" indent="1">config.crash.bsodmax</item>
+		<item level="2" text="Handle Python crashes" description="When enabled, try to prevent restarts for recoverable software errors so as to maintain the availability of the receiver." indent="1">config.crash.bsodpython</item>
+		<item level="2" text="Number of crashes to show and log" description="Select the number of Python crashes that will show the crash screen and write a crash log. Later crashes are hidden until the restart limit has been reached. If 'Never' is selected the first crash will still be logged." requires="config.crash.bsodpython" indent="1">config.crash.bsodhide</item>
+		<item level="2" text="Restart GUI after x crashes" description="Select the number of crashes for which a recovery will be attempted before a GUI restart is forced. If 'Never' is selected a GUI restart will be forced after 100 crashes." requires="config.crash.bsodpython" indent="1">config.crash.bsodmax</item>
 		<item level="2" text="Advanced Diagnostics" />
-		<item level="2" text="Log python stack trace on spinner" description="Set to yes for debugging the root cause of a spinner." indent="1">config.crash.pystackonspinner</item>
-		<item level="2" text="Enable GStreamer debug log *" description="Allows you to enable the GStreamer debug log. They contain very detailed information of everything the GStreamer system does." indent="1">config.crash.gstdebug</item>
+		<item level="2" text="Log python stack trace on spinner" description="When enabled, extra information will be added to the log file to try and explain the reason why the spinner is being displayed." indent="1">config.crash.pystackonspinner</item>
+		<item level="2" text="Enable GStreamer debug log" description="When enabled, GStreamer debug log files will be created. GStreamer log files contain detailed information documenting most of the GStreamer actions and functions. These logs can assist the developers to find and fix issues in GStreamer." restart="gui" indent="1">config.crash.gstdebug</item>
 		<if conditional="config.crash.gstdebug.value">
-			<item level="2" text="GStreamer debug log category *" description="Only log debug information of GStreamer category. * means all categories." indent="2">config.crash.gstdebugcategory</item>
-			<item level="2" text="GStreamer debug log level *" description="Detail of GStreamer log." indent="2">config.crash.gstdebuglevel</item>
+			<item level="2" text="GStreamer debug log category" description="Select the GStreamer categories to be logged." restart="gui" indent="2">config.crash.gstdebugcategory</item>
+			<item level="2" text="GStreamer debug log level" description="Select the level of detail to be added to the GStreamer log files." restart="gui" indent="2">config.crash.gstdebuglevel</item>
 		</if>
-		<item level="2" text="Enable GStreamer pipeline graphs *" description="Allows you to enable the GStreamer pipeline graphs. These are .dot files that describe the topology of your pipeline, along with the caps negotiated in each link." indent="1">config.crash.gstdot</item>
-		<item level="2" text="Enable core dumps *" description="Core dumps are helpful for developers in case of a FATAL SIGNAL crash in the C++ code. Typical core dump size is 110 MB so adjust maximum space used and choose proper location." indent="1">config.crash.coredump</item>
+		<item level="2" text="Enable GStreamer pipeline graphs" description="When enabled, GStreamer pipeline graph files will be created for software decoded media files. These are '.dot' files that describe the topology of the media playback pipeline, along with the capabilities negotiated in each link." restart="gui" indent="1">config.crash.gstdot</item>
+		<item level="2" text="Enable core dumps" description="When enabled, core dump files will be created. Core dumps are helpful for developers in case of a FATAL SIGNAL crash in the C++ code. Core dump files can be large so adjust the log space quota and select an appropriate log file location." restart="gui" indent="1">config.crash.coredump</item>
 	</setup>
 	<setup key="NetworkAdapter" title="Network Adapter Settings">
 		<item level="0" text="Enabled" description="When enabled, this adapter will be initialized and activated at boot time.">self.cfgEnabled</item>
@@ -513,12 +524,12 @@
 		<item level="0" text="Automatically update Client/Server View" description="Automatically update Client/Server View">config.oscaminfo.autoUpdate</item>
 		<item level="0" text="Automatically update Log-Fullscreen View" description="Automatically update Log-Fullscreen View">config.oscaminfo.autoUpdateLog</item>
 	</setup>
-	<setup key="OSD3DCalibration" title="OSD 3D Settings" allowDefault="1" showOpenWebif="1">
+	<setup key="OSD3DCalibration" title="OSD 3D Settings" allowDefault="1" showOpenWebif="yes">
 		<item level="0" text="3D Mode" description="This option lets you choose the 3D mode of the OSD.">config.osd.threeDmode</item>
 		<item level="0" text="Depth" description="This option lets you adjust the 3D depth of the OSD.">config.osd.threeDznorm</item>
 		<item level="0" text="Show in Extension Menu" description="This option lets you show the 3D OSD menu option in the Extension Menu screen.">config.osd.show3dextensions</item>
 	</setup>
-	<setup key="OSDCalibration" title="OSD Calibration Settings" allowDefault="1" showOpenWebif="1">
+	<setup key="OSDCalibration" title="OSD Calibration Settings" allowDefault="yes" showOpenWebif="yes">
 		<if requires="CanChangeOsdPositionAML">
 			<item level="0" text="Left" description="Use the LEFT/RIGHT buttons on your remote to move the OSD left.">config.osd.dst_left</item>
 			<item level="0" text="Top" description="Use the LEFT/RIGHT buttons on your remote to move the OSD top.">config.osd.dst_top</item>
@@ -578,11 +589,11 @@
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="RIGHT" indent="2">config.seek.defined["RIGHT"]</item>
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="DOWN" indent="2">config.seek.defined["DOWN"]</item>
 		</if>
-		<item level="2" text="Numeric skip mode" description="Select how the number buttons will act during seek actions.">config.seek.numberSkipMode</item>
+		<item level="2" text="Numeric skip mode" description="Select how the number buttons will act during seek actions." indent="1">config.seek.numberSkipMode</item>
 		<if conditional="config.seek.numberSkipMode.value == 's'">
-			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="1,3">config.seek.defined[13]</item>
-			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="4,6">config.seek.defined[46]</item>
-			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="7,9">config.seek.defined[79]</item>
+			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="1,3" indent="2">config.seek.defined[13]</item>
+			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="4,6" indent="2">config.seek.defined[46]</item>
+			<item level="2" text="Skip time for '%s'/'%s' buttons" description="Set the skip time interval for the '%s'/'%s' buttons." data="7,9" indent="2">config.seek.defined[79]</item>
 		<elif conditional="config.seek.numberSkipMode.value == 'd'" />
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="1" indent="2">config.seek.defined[1]</item>
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="2" indent="2">config.seek.defined[2]</item>
@@ -595,36 +606,39 @@
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="9" indent="2">config.seek.defined[9]</item>
 			<item level="2" text="Skip time for '%s' button" description="Set the skip time interval for the '%s' button. Positive numbers skip forward, negative numbers skip backward." data="0" indent="2">config.seek.defined[0]</item>
 		</if>
-		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="UP">config.seek.defined["CUT_UP"]</item>
-		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="LEFT">config.seek.defined["CUT_LEFT"]</item>
-		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="RIGHT">config.seek.defined["CUT_RIGHT"]</item>
-		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="DOWN">config.seek.defined["CUT_DOWN"]</item>
-		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="1,3">config.seek.defined["CUT_13"]</item>
-		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="4,6">config.seek.defined["CUT_46"]</item>
-		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="7,9">config.seek.defined["CUT_79"]</item>
-		<item level="2" text="SeekBar sensibility" description="Set the jump-size of the SeekBar.">config.seek.sensibility</item>
-		<item level="2" text="Custom skip time for '1'/'3' buttons" description="Configure the skip time interval for the '1'/'3' buttons.">config.seek.selfdefined_13</item>
-		<item level="2" text="Custom skip time for '4'/'6' buttons" description="Configure the skip time interval for the '4'/'6' buttons.">config.seek.selfdefined_46</item>
-		<item level="2" text="Custom skip time for '7'/'9' buttons" description="Configure the skip time interval for the '7'/'9' buttons.">config.seek.selfdefined_79</item>
-		<item level="2" text="Fast forward speeds" description="Configure the possible fast forward speeds.">config.seek.speeds_forward</item>
-		<item level="2" text="Rewind speeds" description="Configure the possible rewind speeds.">config.seek.speeds_backward</item>
-		<item level="2" text="Slow motion speeds" description="Configure the slow motion speeds.">config.seek.speeds_slowmotion</item>
-		<item level="2" text="Initial fast forward speed" description="Configure the initial fast forward speed. When you press the fast forward button, winding will start at this speed.">config.seek.enter_forward</item>
-		<item level="2" text="Initial rewind speed" description="Configure the initial rewind speed. When you press the rewind button, winding will start at this speed.">config.seek.enter_backward</item>
-		<item level="2" text="Use time jumps for fast forward/backward" description="This will go fast forward/backward with time frames of x secs.">config.seek.withjumps</item>
-		<item level="2" text="Time jump: Use normal fast forward for speeds" description="Defines which fast forward speeds are using normal cueing. All other forward speeds and all rewind speeds use time jumps.">config.seek.withjumps_after_ff_speed</item>
-		<item level="2" text="Time jump multiplier for fast forward" description="Defines the jump distance for forward jumps. The value is multiplied by the wind speed, e.g. 4x. Values significantly lower than 4s may not work with all media files.">config.seek.withjumps_forwards_ms</item>
-		<item level="2" text="Time jump multiplier for fast backward" description="Defines the jump distance for backward jumps. The value is multiplied by the rewind speed, e.g. -4x. Values significantly lower than 2s may not work with all media files.">config.seek.withjumps_backwards_ms</item>
-		<item level="2" text="Time jump repeat interval for fast forward/backward" description="Defines how fast the time jumps are repeated. Values lower than 500ms may be problematic with NAS.">config.seek.withjumps_repeat_ms</item>
-		<item level="2" text="Time jump avoid zero step size" description="Avoid getting stuck (at the expense of some stuttering) when the jump time is smaller than the time between I-frames.">config.seek.withjumps_avoid_zero</item>
-		<item level="1" text="Use trash can in movielist" description="When enabled, deleted recordings are moved to the trash can, instead of being deleted immediately.">config.usage.movielist_trashcan</item>
-		<item level="1" text="Remove items from trash can after (days)" description="Configure the number of days after which items are automaticaly removed from the trash can.">config.usage.movielist_trashcan_days</item>
-		<item level="2" text="Background delete option" description="Configure on which devices the background delete option should be used.">config.misc.erase_flags</item>
-		<item level="2" text="Background delete speed" description="Configure the speed of the background deletion process. Lower speed will consume less hard disk drive performance.">config.misc.erase_speed</item>
-		<item level="2" text="Quit Movie Player with EXIT button" description="When enabled, it is possible to leave the Movie Player with exit.">config.usage.leave_movieplayer_onExit</item>
-		<item level="2" text="Disable ServiceHiSilicon" description="Select 'Yes' to disable the ServiceHiSilicon plugin to allow use of the default internal media player code." requires="servicehisilicon" restart="gui">config.misc.disableServiceHiSilicon</item>
+		<item level="2" text="CutList Skipping" />
+		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="UP" indent="1">config.seek.defined["CUT_UP"]</item>
+		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="LEFT" indent="1">config.seek.defined["CUT_LEFT"]</item>
+		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="RIGHT" indent="1">config.seek.defined["CUT_RIGHT"]</item>
+		<item level="2" text="CutList skip time for '%s' button" description="Set the skip time interval for the '%s' button." data="DOWN" indent="1">config.seek.defined["CUT_DOWN"]</item>
+		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="1,3" indent="1">config.seek.defined["CUT_13"]</item>
+		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="4,6" indent="1">config.seek.defined["CUT_46"]</item>
+		<item level="2" text="CutList skip time for '%s'/'%s' buttons" description="Set the CutList Editor skip time interval for the '%s'/'%s' buttons." data="7,9" indent="1">config.seek.defined["CUT_79"]</item>
+		<item level="2" text="Custom Skip Times" />
+		<item level="2" text="SeekBar sensibility" description="Set the jump-size of the SeekBar." indent="1">config.seek.sensibility</item>
+		<item level="2" text="Custom skip time for '1'/'3' buttons" description="Configure the skip time interval for the '1'/'3' buttons." indent="1">config.seek.selfdefined_13</item>
+		<item level="2" text="Custom skip time for '4'/'6' buttons" description="Configure the skip time interval for the '4'/'6' buttons." indent="1">config.seek.selfdefined_46</item>
+		<item level="2" text="Custom skip time for '7'/'9' buttons" description="Configure the skip time interval for the '7'/'9' buttons." indent="1">config.seek.selfdefined_79</item>
+		<item level="2" text="Fast Forward And Rewind" />
+		<item level="2" text="Fast forward speeds" description="Configure the possible fast forward speeds." indent="1">config.seek.speeds_forward</item>
+		<item level="2" text="Rewind speeds" description="Configure the possible rewind speeds." indent="1">config.seek.speeds_backward</item>
+		<item level="2" text="Slow motion speeds" description="Configure the slow motion speeds." indent="1">config.seek.speeds_slowmotion</item>
+		<item level="2" text="Initial fast forward speed" description="Configure the initial fast forward speed. When you press the fast forward button, winding will start at this speed." indent="1">config.seek.enter_forward</item>
+		<item level="2" text="Initial rewind speed" description="Configure the initial rewind speed. When you press the rewind button, winding will start at this speed." indent="1">config.seek.enter_backward</item>
+		<item level="2" text="Use time jumps for fast forward/backward" description="This will go fast forward/backward with time frames of x secs." indent="1">config.seek.withjumps</item>
+		<item level="2" text="Time jump: Use normal fast forward for speeds" description="Defines which fast forward speeds are using normal cueing. All other forward speeds and all rewind speeds use time jumps." indent="1">config.seek.withjumps_after_ff_speed</item>
+		<item level="2" text="Time jump multiplier for fast forward" description="Defines the jump distance for forward jumps. The value is multiplied by the wind speed, e.g. 4x. Values significantly lower than 4s may not work with all media files." indent="1">config.seek.withjumps_forwards_ms</item>
+		<item level="2" text="Time jump multiplier for fast backward" description="Defines the jump distance for backward jumps. The value is multiplied by the rewind speed, e.g. -4x. Values significantly lower than 2s may not work with all media files." indent="1">config.seek.withjumps_backwards_ms</item>
+		<item level="2" text="Time jump repeat interval for fast forward/backward" description="Defines how fast the time jumps are repeated. Values lower than 500ms may be problematic with NAS." indent="1">config.seek.withjumps_repeat_ms</item>
+		<item level="2" text="Time jump avoid zero step size" description="Avoid getting stuck (at the expense of some stuttering) when the jump time is smaller than the time between I-frames." indent="1">config.seek.withjumps_avoid_zero</item>
+		<item level="1" text="Trash And Deletion" />
+		<item level="1" text="Use 'Trash' in movie list" description="When enabled, deleted recordings are moved to the trashcan, instead of being deleted immediately." indent="1">config.usage.movielist_trashcan</item>
+		<item level="1" text="Purge 'Trash' after" description="Configure the number of days after which items are automatically removed from the trashcan." indent="1">config.usage.movielist_trashcan_days</item>
+		<item level="1" text="Space to reserve for recordings (GB)" description="Configure the minimum amount of disk space to be available for recordings. When the amount of space drops below this value, deleted items will be removed from the trashcan." indent="1">config.usage.movielist_trashcan_reserve</item>
+		<item level="2" text="Background delete option" description="Configure on which devices the background delete option should be used." indent="1">config.misc.erase_flags</item>
+		<item level="2" text="Background delete speed" description="Configure the speed of the background deletion process. Lower speed will consume less hard disk drive performance." indent="1">config.misc.erase_speed</item>
 	</setup>
-	<setup key="PluginBrowser" title="Plugin Browser Settings">
+	<setup key="PluginBrowser" title="Plugin Browser Settings" showOpenWebif="yes">
 		<item level="0" text="Plugin Browser layout" description="Select the layout of the installed plugins in the Plugin Browser screen. NOTE: The change is not immediate but will be seen when Plugin Browser is restarted!">config.usage.pluginListLayout</item>
 		<item level="0" text="Sort Plugin Browser entries" description="Select the sort order of the Plugin Browser menu entries. User defined also allows the plugin entries to be hidden.">config.usage.plugins_sort_mode</item>
 		<item level="0" text="Picon install location" description="Select the location where the picon files will be installed." indent="1">config.usage.piconInstallLocation</item>
@@ -651,7 +665,7 @@
 		<item level="2" text="Show Development packages" description="Select 'Yes' to show 'dev', 'staticdev', 'dbg' and 'doc' packages in the Download Plugins screen.">config.pluginfilter.extraopkgpackages</item>
 		<item level="0" text="User Feed URL" description="Enter your personal feed URL to allow you to select packages from your personal feed.">config.pluginfilter.userfeed</item>
 	</setup>
-	<setup key="Recording" title="Recording Settings">
+	<setup key="Recording" title="Recording Settings" showOpenWebif="yes">
 		<item level="0" text="Default movie selection location" description="Set the default movie selection location for your media files. Press 'OK' to add new locations, press 'LEFT'/'RIGHT' to select from previously defined locations.">config.usage.default_path</item>
 		<item level="2" text="Timer recording location" description="Set the default location for your timers. Press OK to add new locations, LEFT/RIGHT to select from any existing locations.">config.usage.timer_path</item>
 		<item level="2" text="Instant recording location" description="Set the default location for your instant recordings. Press OK to add new locations, LEFT/RIGHT to select from any existing locations.">config.usage.instantrec_path</item>
@@ -673,7 +687,7 @@
 		<item level="2" text="Show warning before restart" description="Configure for which types of recordings a warning about active recordings is shown when attempting to restart the receiver or the GUI.">config.recording.warn_box_restart_rec_types</item>
 		<if requires="CanDescrambleInStandby">
 			<item level="2" text="Descramble in Standby" description="Set to 'Enabled' to descramble queued scrambled recordings in Standby.">config.recording.standbyDescramble</item>
-			<if conditional="config.recording.standbyDescramble.value" indent="1">
+			<if conditional="config.recording.standbyDescramble.value" indent="2">
 				<item level="2" text="Descramble recordings before Shutdown" description="Set to 'Enabled' to descramble queued scrambled recordings in Standby mode before shutting down.">config.recording.standbyDescrambleShutdown</item>
 				<item level="2" text="Descramble start time" description="Select a time, when in Standby mode, after which the descramble can proceed.">config.recording.standbyDescrambleStart</item>
 				<item level="2" text="Descramble end time" description="Select a time, when in Standby, before which descramble can proceed.">config.recording.standbyDescrambleEnd</item>
@@ -744,36 +758,40 @@
 		<item level="2" text="Require authentication for http streams" description="When enabled, authentication is required to watch http streams.">config.streaming.authentication</item>
 		<item level="2" text="Stream Relay switch delay" description="Select the delay to use when closing a Stream Relay service before reallocating the tuner for another service. Using '0' is only recommended for receivers with multiple satellite tuners.">config.misc.softcam_streamrelay_delay</item>
 	</setup>
-	<setup key="Subtitle" title="Subtitle Settings">
+	<setup key="Subtitle" title="Subtitle Settings" level="2" showOpenWebif="yes">
 		<if requires="AISubs">
-			<item level="2" text="AI Translation enabled" description="Select 'Yes' to enable AI-Powered Translation for all teletext and DVB subtitles.">config.subtitles.ai_enabled</item>
-			<item level="2" text="AI Translation language" description="Select the AI-Powered Translation target language.">config.subtitles.ai_translate_to</item>
-			<item level="2" text="AI Translation color" description="Select the color to be used for the AI-Powered Translation text.">config.subtitles.ai_subtitle_colors</item>
-			<item level="2" text="AI Translation optimization" description="The AI-Powered Translation service will be optimized to provide the best performance based on the Internet connection upload speed selected.">config.subtitles.ai_connection_speed</item>
-			<item level="2" text="AI Translation subscription code" description="Enter the subscription code to fully enable the AI-Powered Translation plugin, the unified code for trial is 15.">config.subtitles.ai_subscription_code</item>
-			<item level="2" text="AI Translation mode" description="The AI mode used for translating languages. You can choose the one that gives the most accurate translation for your target language.">config.subtitles.ai_mode</item>
+			<item level="2" text="AI Subtitles" />
+			<item level="2" text="AI Translation enabled" description="Select 'Yes' to enable AI-Powered Translation for all teletext and DVB subtitles." indent="1">config.subtitles.ai_enabled</item>
+			<item level="2" text="AI Translation language" description="Select the AI-Powered Translation target language." indent="1">config.subtitles.ai_translate_to</item>
+			<item level="2" text="AI Translation color" description="Select the color to be used for the AI-Powered Translation text." indent="1">config.subtitles.ai_subtitle_colors</item>
+			<item level="2" text="AI Translation optimization" description="The AI-Powered Translation service will be optimized to provide the best performance based on the Internet connection upload speed selected." indent="1">config.subtitles.ai_connection_speed</item>
+			<item level="2" text="AI Translation subscription code" description="Enter the subscription code to fully enable the AI-Powered Translation plugin, the unified code for trial is 15." indent="1">config.subtitles.ai_subscription_code</item>
+			<item level="2" text="AI Translation mode" description="The AI mode used for translating languages. You can choose the one that gives the most accurate translation for your target language." indent="1">config.subtitles.ai_mode</item>
 		</if>
-		<item level="2" text="Teletext subtitle color" description="Configure the color of the teletext subtitles.">config.subtitles.ttx_subtitle_colors</item>
-		<item level="2" text="Use original teletext position" description="When enabled, teletext subtitles will be displayed at their original position.">config.subtitles.ttx_subtitle_original_position</item>
-		<item level="2" text="Rewrap subtitles" description="When enabled, reformat subtitles to match the width of the screen.">config.subtitles.subtitle_rewrap</item>
-		<item level="2" text="Subtitle position" description="Configure the vertical position of the subtitles, measured from the bottom of the screen.">config.subtitles.subtitle_position</item>
-		<item level="2" text="Subtitle alignment" description="Configure the horizontal alignment of the subtitles.">config.subtitles.subtitle_alignment</item>
-		<item level="2" text="Subtitle border width" description="Configure the border width of the subtitles. The dark border makes the subtitles easier to read on a light background.">config.subtitles.subtitle_borderwidth</item>
-		<item level="0" text="Subtitle black transparency" description="Configure the transparency of the black background of subtitles.">config.subtitles.subtitles_backtrans</item>
-		<item level="2" text="Subtitle font size" description="Configure the font size of the subtitles.">config.subtitles.subtitle_fontsize</item>
-		<item level="2" text="Subtitle delay when timing lacks" description="Configure the subtitle delay when timing information is not available.">config.subtitles.subtitle_noPTSrecordingdelay</item>
-		<item level="2" text="DVB subtitles color" description="Graphical DVB subtitles will be displayed in the selected color, instead of the original colors.">config.subtitles.dvb_subtitles_color</item>
-		<item level="2" text="Use original DVB subtitle position" description="When enabled, graphical DVB subtitles will be displayed at their original position.">config.subtitles.dvb_subtitles_original_position</item>
-		<item level="2" text="Center DVB subtitles" description="When enabled, graphical DVB subtitles will be centered horizontally.">config.subtitles.dvb_subtitles_centered</item>
-		<item level="2" text="Subtitle delay when timing is bad" description="Configure an additional delay to improve subtitle synchronisation.">config.subtitles.subtitle_bad_timing_delay</item>
-		<item level="2" text="DVB subtitle black transparency" description="Configure the transparency of the black background of graphical DVB subtitles.">config.subtitles.dvb_subtitles_backtrans</item>
-		<item level="2" text="External subtitle color" description="Configure the color of the external subtitles, alternative (normal in white, italic in yellow, bold in cyan, underscore in green), white or yellow.">config.subtitles.pango_subtitle_colors</item>
-		<item level="2" text="External subtitle switch fonts" description="Configure if the subtitle should switch between normal, italic, bold and bolditalic">config.subtitles.pango_subtitle_fontswitch</item>
-		<item level="2" text="External subtitle dialog colorisation" description="Replace `- ` in dialogs with colored text per speaker (like teletext subtitles for the hearing impaired)">config.subtitles.colourise_dialogs</item>
-		<item level="2" text="Delay for external subtitles" description="Configure an additional delay to improve external subtitle synchronisation.">config.subtitles.pango_subtitles_delay</item>
-		<item level="2" text="Set fps for external subtitles" description="Can be used for different fps between external subtitles and video.">config.subtitles.pango_subtitles_fps</item>
-		<item level="2" text="HI-cleanup for external subtitles" description="Remove texts for the hearing impaired from external subtitles (instrumental music or environmental sounds, e.g., when a doorbell rings or a gun shot is heard).">config.subtitles.pango_subtitle_removehi</item>
-		<item level="2" text="Automatically turn on external subtitles" description="When enabled, external subtitles will be always turned on for playback movie.">config.subtitles.pango_autoturnon</item>
+		<item level="2" text="Teletext Subtitles" />
+		<item level="2" text="Teletext subtitle color" description="Configure the color of the teletext subtitles." indent="1">config.subtitles.ttx_subtitle_colors</item>
+		<item level="2" text="Use original teletext position" description="When enabled, teletext subtitles will be displayed at their original position." indent="1">config.subtitles.ttx_subtitle_original_position</item>
+		<item level="0" text="General Subtitle Appearance And Timing" />
+		<item level="2" text="Rewrap subtitles" description="When enabled, reformat subtitles to match the width of the screen." indent="1">config.subtitles.subtitle_rewrap</item>
+		<item level="2" text="Subtitle position" description="Configure the vertical position of the subtitles, measured from the bottom of the screen." indent="1">config.subtitles.subtitle_position</item>
+		<item level="2" text="Subtitle alignment" description="Configure the horizontal alignment of the subtitles." indent="1">config.subtitles.subtitle_alignment</item>
+		<item level="2" text="Subtitle border width" description="Configure the border width of the subtitles. The dark border makes the subtitles easier to read on a light background." indent="1">config.subtitles.subtitle_borderwidth</item>
+		<item level="0" text="Subtitle black transparency" description="Configure the transparency of the black background of subtitles." indent="1">config.subtitles.subtitles_backtrans</item>
+		<item level="2" text="Subtitle font size" description="Configure the font size of the subtitles." indent="1">config.subtitles.subtitle_fontsize</item>
+		<item level="2" text="Subtitle delay when timing lacks" description="Configure the subtitle delay when timing information is not available." indent="1">config.subtitles.subtitle_noPTSrecordingdelay</item>
+		<item level="2" text="DVB Subtitles" />
+		<item level="2" text="DVB subtitles color" description="Graphical DVB subtitles will be displayed in the selected color, instead of the original colors." indent="1">config.subtitles.dvb_subtitles_color</item>
+		<item level="2" text="Use original DVB subtitle position" description="When enabled, graphical DVB subtitles will be displayed at their original position." indent="1">config.subtitles.dvb_subtitles_original_position</item>
+		<item level="2" text="Subtitle delay when timing is bad" description="Configure an additional delay to improve subtitle synchronization." indent="1">config.subtitles.subtitle_bad_timing_delay</item>
+		<item level="2" text="DVB subtitle black transparency" description="Configure the transparency of the black background of graphical DVB subtitles." indent="1">config.subtitles.dvb_subtitles_backtrans</item>
+		<item level="2" text="External Subtitles" />
+		<item level="2" text="External subtitle color" description="Configure the color of the external subtitles, alternative (normal in white, italic in yellow, bold in cyan, underscore in green), white or yellow." indent="1">config.subtitles.pango_subtitle_colors</item>
+		<item level="2" text="External subtitle switch fonts" description="Configure if the subtitle should switch between normal, italic, bold and bold italic." indent="1">config.subtitles.pango_subtitle_fontswitch</item>
+		<item level="2" text="External subtitle dialog colorization" description="Replace `- ` in dialogs with colored text per speaker (like teletext subtitles for the hearing impaired)." indent="1">config.subtitles.colourise_dialogs</item>
+		<item level="2" text="Delay for external subtitles" description="Configure an additional delay to improve external subtitle synchronization." indent="1">config.subtitles.pango_subtitles_delay</item>
+		<item level="2" text="Set fps for external subtitles" description="Can be used for different fps between external subtitles and video." indent="1">config.subtitles.pango_subtitles_fps</item>
+		<item level="2" text="HI-cleanup for external subtitles" description="Remove texts for the hearing impaired from external subtitles (instrumental music or environmental sounds, e.g., when a doorbell rings or a gun shot is heard)." indent="1">config.subtitles.pango_subtitle_removehi</item>
+		<item level="2" text="Automatically turn on external subtitles" description="When enabled, external subtitles will be always turned on for playback movie." indent="1">config.subtitles.pango_autoturnon</item>
 	</setup>
 	<setup key="Timeshift" title="Timeshift Settings">
 		<item level="0" text="Time shift buffer location" description="Set the default location to store your time shift buffer files. Press 'OK' to add new locations, press 'LEFT'/'RIGHT' to select from previously defined locations.">config.timeshift.path</item>
