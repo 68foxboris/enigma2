@@ -36,6 +36,16 @@ eMPEGStreamInformation::~eMPEGStreamInformation()
 	close();
 }
 
+void eMPEGStreamInformation::reset()
+{
+	close();
+	m_access_points.clear();
+	m_timestamp_deltas.clear();
+	m_pts_to_offset.clear();
+	m_current_entry = -1;
+	m_streamtime_accesspoints = false;
+}
+
 void eMPEGStreamInformation::close()
 {
 	if (m_structure_read_fd >= 0)

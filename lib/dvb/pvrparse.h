@@ -18,6 +18,7 @@ public:
 	~eMPEGStreamInformation();
 
 	int load(const char *filename);
+	void reset();
 
 		/* fixup timestamp near offset, i.e. convert to zero-based */
 	int fixupPTS(const off_t &offset, pts_t &ts, bool debug = false);
