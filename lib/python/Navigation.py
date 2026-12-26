@@ -106,6 +106,7 @@ class Navigation:
 		self.dvbiPlaybackService = None
 		self.skipServiceReferenceReset = False
 		self.retryServicePlayCount = 0
+		self.retryServicePlayTimer = None
 		self.streamRetryTimer = None
 		self.streamRetryService = None
 		self.streamRetryCount = 0
@@ -206,10 +207,12 @@ class Navigation:
 		else:
 			self.wakeupCheck(False)
 		# TODO
-		# if config.usage.remote_fallback_import_restart.value:
-		#	ImportChannels()
-		# if config.usage.remote_fallback_import.value and not config.usage.remote_fallback_import_restart.value:
-		#	ImportChannels()
+		"""
+		if config.usage.remote_fallback_import_restart.value:
+			ImportChannels()
+		if config.usage.remote_fallback_import.value and not config.usage.remote_fallback_import_restart.value:
+			ImportChannels()
+		"""
 
 	def wakeupCheck(self, runCheck=True):
 		now = time()
@@ -456,6 +459,12 @@ class Navigation:
 		print("[Navigation] DVB-I: reception failed, switching live service to its registered IP alternative.")
 		self.playService(logical, forceRestart=True, dvbiFallback=True)
 
+	def cancelServiceRetry(self):
+		# A single-shot timer is already inactive in its callback. Keep the count for that retry.
+		if self.retryServicePlayTimer and self.retryServicePlayTimer.isActive():
+			self.retryServicePlayTimer.stop()
+			self.retryServicePlayCount = 0
+
 	def dispatchRecordEvent(self, rec_service, event):
 		# print(f"[Navigation] Record_event {rec_service}, {event}.")
 		self.anyRecordingsCount = None
@@ -524,6 +533,7 @@ class Navigation:
 		if checkedServices or not checkParentalControl or parentalControl.isServicePlayable(ref, boundFunction(self.playService, checkParentalControl=False, forceRestart=forceRestart, adjust=adjust, dvbiTarget=dvbiTarget), groupService=alternativeref):
 			self.cancelDVBIFailure()
 			self.cancelStreamRetry(reset=not streamRetry)
+			self.cancelServiceRetry()
 
 			if "%3a//" in ref.toString():
 				self.currentlyPlayingServiceReference = None
@@ -669,8 +679,7 @@ class Navigation:
 				else:
 					self.retryServicePlayCount = 0
 				self.skipServiceReferenceReset = False
-				if isStreamRelay and not self.isCurrentServiceStreamRelay:
-					self.isCurrentServiceStreamRelay = True
+				self.isCurrentServiceStreamRelay = isStreamRelay
 				if InfoBarInstance and "%3a//" in playref.toString():
 					self.originalPlayingServiceReference = None
 					InfoBarInstance.serviceStarted()
@@ -859,6 +868,7 @@ class Navigation:
 	def stopService(self):
 		self.cancelDVBIFailure()
 		self.cancelStreamRetry()
+		self.cancelServiceRetry()
 		self.isCurrentServiceDVBI = False
 		if self.pnav:
 			self.pnav.stopService()
@@ -873,6 +883,7 @@ class Navigation:
 	def shutdown(self):
 		self.cancelDVBIFailure()
 		self.cancelStreamRetry()
+		self.cancelServiceRetry()
 		self.RecordTimer.shutdown()
 		self.Scheduler.shutdown()
 		self.ServiceHandler = None
