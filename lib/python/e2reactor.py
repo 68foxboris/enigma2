@@ -12,11 +12,12 @@ Maintainer: U{Felix Domke<mailto:tmbinc@elitedvb.net>}
 import select
 import errno
 import sys
+from math import ceil
 
 # Twisted imports
 from twisted.python import log, failure
 from twisted.internet import main, posixbase, error
-# from twisted.internet.pollreactor import PollReactor, poller
+#from twisted.internet.pollreactor import PollReactor, poller
 
 from enigma import getApplication
 
@@ -136,20 +137,21 @@ class PollReactor(posixbase.PosixReactorBase):
 
 		if self.waker is not None:
 			self.addReader(self.waker)
-		return list(result)
+		return result
 
 	def doPoll(self, timeout,
-			reads=reads,
-			writes=writes,
-			selectables=selectables,
-			select=select,
-			log=log,
-			POLLIN=select.POLLIN,
-			POLLOUT=select.POLLOUT):
+		reads=reads,
+		writes=writes,
+		selectables=selectables,
+		select=select,
+		log=log,
+		POLLIN=select.POLLIN,
+		POLLOUT=select.POLLOUT):
 		"""Poll the poller for new events."""
 
 		if timeout is not None:
-			timeout = int(timeout * 1000)  # convert seconds to milliseconds
+			# Convert seconds to milliseconds. Round up and never pass 0, eMainloop.poll() treats 0 as "no timeout".
+			timeout = max(1, ceil(timeout * 1000))
 
 		try:
 			events = poller.poll(timeout)
@@ -157,8 +159,8 @@ class PollReactor(posixbase.PosixReactorBase):
 				if self.running:
 					self.stop()
 				events = []
-		except select.error as e:
-			if e[0] == errno.EINTR:
+		except OSError as e:
+			if e.errno == errno.EINTR:
 				return
 			else:
 				raise
@@ -174,11 +176,12 @@ class PollReactor(posixbase.PosixReactorBase):
 
 	doIteration = doPoll
 
-	def _doReadOrWrite(self, selectable, fd, event, POLLIN, POLLOUT, log,
-		faildict={
-			error.ConnectionDone: failure.Failure(error.ConnectionDone()),
-			error.ConnectionLost: failure.Failure(error.ConnectionLost())
-		}):
+	def _doReadOrWrite(self, selectable, fd, event, POLLIN, POLLOUT, log, faildict=None):
+		if not faildict:
+			faildict = {
+		error.ConnectionDone: failure.Failure(error.ConnectionDone()),
+		error.ConnectionLost: failure.Failure(error.ConnectionLost())
+		}
 		why = None
 		inRead = False
 		if event & POLL_DISCONNECTED and not (event & POLLIN):
@@ -194,11 +197,20 @@ class PollReactor(posixbase.PosixReactorBase):
 				if not selectable.fileno() == fd:
 					why = error.ConnectionFdescWentAway('Filedescriptor went away')
 					inRead = False
+			except AttributeError as ae:
+				if "'NoneType' object has no attribute 'writeHeaders'" not in str(ae):
+					log.deferr()
+					why = sys.exc_info()[1]
+				else:
+					why = None
 			except Exception:
 				log.deferr()
 				why = sys.exc_info()[1]
 		if why:
-			self._disconnectSelectable(selectable, why, inRead)
+			try:
+				self._disconnectSelectable(selectable, why, inRead)
+			except RuntimeError:
+				pass
 
 	def callLater(self, *args, **kwargs):
 		poller.eApp.interruptPoll()
