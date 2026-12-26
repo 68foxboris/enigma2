@@ -1,27 +1,30 @@
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE // O_TMPFILE
+#endif
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/socket.h>
 #include <fcntl.h>
+#include <stdarg.h>
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdarg.h>
 
-#undef DEBUG
+//#define LIBOPEN_DEBUG
 
-int open64(const char *pathname, int flags, ...)
+#define NEEDS_MODE(flags) (((flags) & O_CREAT) || ((flags) & O_TMPFILE) == O_TMPFILE)
+
+int open64(const char *pathname, int flags, ...) //NOSONAR
 {
 	typedef int (*FUNC_PTR) (const char* pathname, int flags, ...);
 	static FUNC_PTR libc_open64;
 	int fd=-1;
-	int mode = 0;
-	int needs_mode;
-	va_list ap;
+	mode_t mode = 0;
 	if (!libc_open64)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -33,15 +36,11 @@ int open64(const char *pathname, int flags, ...)
 			exit(1);
 		}
 	}
-	needs_mode = flags & O_CREAT;
-#ifdef O_TMPFILE
-	if ((flags & O_TMPFILE) == O_TMPFILE)
-		needs_mode = 1;
-#endif
-	if (needs_mode)
+	if (NEEDS_MODE(flags))
 	{
+		va_list ap;
 		va_start(ap, flags);
-		mode = va_arg(ap, int);
+		mode = va_arg(ap, mode_t);
 		va_end(ap);
 	}
 	fd = libc_open64(pathname, flags, mode);
@@ -53,27 +52,25 @@ int open64(const char *pathname, int flags, ...)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
-		fprintf(stdout, "open64 %s, flags %d, mode %04o returned fd %d\n", pathname, flags, (unsigned int)mode, fd);
+#ifdef LIBOPEN_DEBUG
+		fprintf(stdout, "open64 %s, flags %d returned fd %d\n", pathname, flags, fd);
 #endif
 	}
 	return fd;
 }
 
 #if _FILE_OFFSET_BITS != 64
-int open(const char *pathname, int flags, ...)
+int open(const char *pathname, int flags, ...) //NOSONAR
 {
 	typedef int (*FUNC_PTR) (const char* pathname, int flags, ...);
 	static FUNC_PTR libc_open;
 	int fd=-1;
-	int mode = 0;
-	int needs_mode;
-	va_list ap;
+	mode_t mode = 0;
 	if (!libc_open)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -85,15 +82,11 @@ int open(const char *pathname, int flags, ...)
 			exit(1);
 		}
 	}
-	needs_mode = flags & O_CREAT;
-#ifdef O_TMPFILE
-	if ((flags & O_TMPFILE) == O_TMPFILE)
-		needs_mode = 1;
-#endif
-	if (needs_mode)
+	if (NEEDS_MODE(flags))
 	{
+		va_list ap;
 		va_start(ap, flags);
-		mode = va_arg(ap, int);
+		mode = va_arg(ap, mode_t);
 		va_end(ap);
 	}
 	fd = libc_open(pathname, flags, mode);
@@ -105,8 +98,8 @@ int open(const char *pathname, int flags, ...)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
-		fprintf(stdout, "open %s, flags %d, mode %04o returned fd %d\n", pathname, flags, (unsigned int)mode, fd);
+#ifdef LIBOPEN_DEBUG
+		fprintf(stdout, "open %s, flags %d returned fd %d\n", pathname, flags, fd);
 #endif
 	}
 	return fd;
@@ -122,7 +115,7 @@ FILE *fopen64(const char *pathname, const char *mode)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -144,7 +137,7 @@ FILE *fopen64(const char *pathname, const char *mode)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "fopen64 %s, mode %s returned FILE* %p fd %d\n", pathname, mode, f, fd);
 #endif
 	}
@@ -161,7 +154,7 @@ FILE *fopen(const char *pathname, const char *mode)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -183,7 +176,7 @@ FILE *fopen(const char *pathname, const char *mode)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "fopen %s, mode %s returned FILE* %p fd %d\n", pathname, mode, f, fd);
 #endif
 	}
@@ -200,7 +193,7 @@ int socket(int domain, int type, int protocol)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -221,7 +214,7 @@ int socket(int domain, int type, int protocol)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "socket fd %d\n", fd);
 #endif
 	}
@@ -238,7 +231,7 @@ int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen)
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -259,7 +252,7 @@ int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen)
 			fd_flags |= FD_CLOEXEC;
 			fcntl(fd, F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "accept fd %d\n", fd);
 #endif
 	}
@@ -275,7 +268,7 @@ int socketpair(int d, int type, int protocol, int sv[2])
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -302,7 +295,7 @@ int socketpair(int d, int type, int protocol, int sv[2])
 			fd_flags |= FD_CLOEXEC;
 			fcntl(sv[1], F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "socketpair fd %d %d\n", sv[0], sv[1]);
 #endif
 	}
@@ -318,7 +311,7 @@ int pipe(int modus[2])
 	{
 		void *handle;
 		char *error;
-		handle = dlopen("libc.so.6", RTLD_LAZY);
+		handle = dlopen(LIBC_SO, RTLD_LAZY);
 		if (!handle)
 		{
 			fputs(dlerror(), stderr);
@@ -345,7 +338,7 @@ int pipe(int modus[2])
 			fd_flags |= FD_CLOEXEC;
 			fcntl(modus[1], F_SETFD, fd_flags);
 		}
-#ifdef DEBUG
+#ifdef LIBOPEN_DEBUG
 		fprintf(stdout, "pipe fds[%d, %d]\n", modus[0], modus[1]);
 #endif
 	}
