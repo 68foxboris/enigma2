@@ -1,18 +1,16 @@
+# -*- coding: utf-8 -*-
 from os import fsync, rename
-from time import time
-
-from enigma import eDVBDB, eServiceCenter, eServiceReference, eTimer, getDVBIMinimumAge, iServiceInformation
-
-from ServiceReference import ServiceReference
-from Components.config import ConfigInteger, ConfigPIN, ConfigSelection, ConfigSubList, ConfigSubsection, ConfigYesNo, config
+from Components.config import config, ConfigSubsection, ConfigSelection, ConfigPIN, ConfigYesNo, ConfigSubList, ConfigInteger
 from Components.ServiceList import refreshServiceList
 from Screens.InputBox import PinInput
 from Screens.MessageBox import MessageBox
 from Tools.BoundFunction import boundFunction
-from Tools.Directories import SCOPE_CONFIG, fileReadLines, resolveFilename
-from Tools.Notifications import AddNotificationParentalControl, AddPopup, RemovePopup
-
-MODULE_NAME = __name__.split(".")[-1]
+from ServiceReference import ServiceReference
+from Tools.Directories import resolveFilename, SCOPE_CONFIG
+from Tools.Notifications import AddPopup, AddNotificationParentalControl, RemovePopup
+from enigma import eTimer, eServiceCenter, iServiceInformation, eServiceReference, eDVBDB
+from enigma import getDVBIMinimumAge
+import time
 
 TYPE_SERVICE = "SERVICE"
 TYPE_BOUQUETSERVICE = "BOUQUETSERVICE"
@@ -22,8 +20,10 @@ LIST_BLACKLIST = "blacklist"
 FLAG_DONT_SHOW = 2  # Defined in lib/dvb/idvb.h as dxDontshow = 2 and dxIsParentalProtected = 256.
 FLAG_IS_PARENTAL_PROTECTED = 256
 
+FLAG_IS_PARENTAL_PROTECTED_HIDDEN = 256
+
 config.ParentalControl = ConfigSubsection()
-config.ParentalControl.storeservicepin = ConfigSelection(default="never", choices=[("never", _("Never"))] + [(str(x), ngettext("%d Minute", "%d Minutes", x) % x) for x in [5, 30, 60]] + [("standby", _("Until standby/restart"))])
+config.ParentalControl.storeservicepin = ConfigSelection(default="never", choices=[("never", _("Never"))] + [(str(x), ngettext("%d Minute", "%d Minutes", x) % x) for x in [5, 15, 30, 60]] + [("standby", _("Until standby/restart"))])
 config.ParentalControl.configured = ConfigYesNo(default=False)
 config.ParentalControl.setuppinactive = ConfigYesNo(default=False)
 config.ParentalControl.retries = ConfigSubsection()
@@ -32,7 +32,7 @@ config.ParentalControl.retries.servicepin.tries = ConfigInteger(default=3)
 config.ParentalControl.retries.servicepin.time = ConfigInteger(default=3)
 config.ParentalControl.servicepin = ConfigSubList()
 config.ParentalControl.servicepin.append(ConfigPIN(default=0))
-config.ParentalControl.age = ConfigSelection(default=18, choices=[(0, _("No age block"))] + [(x, "%d+" % x) for x in range(3, 19)])
+config.ParentalControl.age = ConfigSelection(default="18", choices=[("0", _("No age block"))] + list((str(x), "%d+" % x) for x in range(3, 19)))
 config.ParentalControl.hideBlacklist = ConfigYesNo(default=False)
 config.ParentalControl.serviceFlagsMigrated = ConfigYesNo(default=False)
 config.ParentalControl.config_sections = ConfigSubsection()
@@ -41,52 +41,33 @@ config.ParentalControl.config_sections.configuration = ConfigYesNo(default=False
 config.ParentalControl.config_sections.timer_menu = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.plugin_browser = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.standby_menu = ConfigYesNo(default=False)
+config.ParentalControl.config_sections.software_update = ConfigYesNo(default=False)
+config.ParentalControl.config_sections.manufacturer_reset = ConfigYesNo(default=True)
 config.ParentalControl.config_sections.movie_list = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.context_menus = ConfigYesNo(default=False)
-# config.ParentalControl.config_sections.infopanel = ConfigYesNo(default=False)
-config.ParentalControl.config_sections.quickmenu = ConfigYesNo(default=False)
-config.ParentalControl.config_sections.software_update = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.multiboot = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.flash_restore = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.storage = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.packages = ConfigYesNo(default=False)
-config.ParentalControl.config_sections.scripts = ConfigYesNo(default=False)
 config.ParentalControl.config_sections.extensions_menu = ConfigYesNo(default=False)
-config.ParentalControl.config_sections.manufacturer_reset = ConfigYesNo(default=False)
-# Added for backwards compatibility with some 3rd party plugins that depend on this configuration.
+
+#Added for backwards compatibility with some 3rd party plugins that depend on this config
 config.ParentalControl.servicepinactive = config.ParentalControl.configured
 config.ParentalControl.setuppin = config.ParentalControl.servicepin[0]
 config.ParentalControl.retries.setuppin = config.ParentalControl.retries.servicepin
-config.ParentalControl.type = ConfigSelection(default="blacklist", choices=[(LIST_BLACKLIST, _("Blacklist"))])
+config.ParentalControl.type = ConfigSelection(default="blacklist", choices=[(LIST_BLACKLIST, _("blacklist"))])
 
 
 class ParentalControl:
 	def __init__(self):
-		# Do not call open on __init__, because bouquets are not ready at that moment!
 		self.filesOpened = False
 		self.PinDlg = None
-		# This is the timer that is used to see, if the time for caching the PIN is over. Of course we could
-		# also work without a timer and compare the times every time we call isServicePlayable. But this might
-		# probably slow down zapping, that's why I decided to use a timer.
 		self.sessionPinTimer = eTimer()
 		self.sessionPinTimer.callback.append(self.resetSessionPin)
 		self.getConfigValues()
 
-	def __getattr__(self, name):  # This method is called if we lack a property. I'm lazy, so I load the files when someone "hits" this code.
-		if name in ("blacklist", "whitelist"):
-			if not self.filesOpened:
-				self.open()
-				return getattr(self, name)
-		raise AttributeError(name)
-
-	# This method is used to call all functions that need a service as Parameter.
-	# It takes either a Service-Reference or a Bouquet-Reference and passes either
-	# the service or all services contained in the bouquet to the method given. That
-	# way all other functions do not need to distinguish between service and bouquet.
-	# The services of sub-bouquets and alternatives belong to the bouquet as well.
-	#
 	def serviceMethodWrapper(self, service, method, *args):
-		if "FROM BOUQUET" in service:
+		if TYPE_BOUQUET in service:
 			method(service, TYPE_BOUQUET, *args)
 			visited = {service}  # Bouquets can contain each other.
 			bouquets = [service]
@@ -104,42 +85,48 @@ class ParentalControl:
 			sRef = str(ref)
 			method(sRef, TYPE_SERVICE, *args)
 
-	# For a group (alternatives), groupService is the service that is going to be played. It is checked as well.
-	#
-	def isServicePlayable(self, ref, callback, session=None, groupService=None):  # Without a callback the PIN is not asked.
-		if not config.ParentalControl.servicepinactive.value:
-			return True
-		# Check if configuration has already been read or if the significant values have changed.
-		# If true:, read the configuration.
+	def isProtected(self, ref):
+		if not config.ParentalControl.servicepin[0].value or not config.ParentalControl.servicepinactive.value or not ref:
+			return False
 		if self.storeServicePin != config.ParentalControl.storeservicepin.value:
 			self.getConfigValues()
 		service = ref.toCompareString()
+		path = ref.getPath()
 		info = eServiceCenter.getInstance().info(ref)
 		age = 0
-		if service.startswith("1:") and service.rsplit(":", 1)[1].startswith("/"):
-			refstr = info and info.getInfoString(ref, iServiceInformation.sServiceref)
-			service = refstr and eServiceReference(refstr).toCompareString()
-		elif config.ParentalControl.age.value:
+		if path.startswith("/"):
+			if service.startswith("1:"):
+				refstr = info and info.getInfoString(ref, iServiceInformation.sServiceref)
+				service = refstr and eServiceReference(refstr).toCompareString()
+			if [x for x in path[1:].split("/") if x.startswith(".") and not x == ".Trash"]:
+				age = 18
+		elif int(config.ParentalControl.age.value):
 			event = info and info.getEvent(ref)
 			rating = event and event.getParentalData()
 			age = rating and rating.getRating()
 			age = age and age <= 15 and age + 3 or 0
 			age = max(age, getDVBIMinimumAge(ref))
-		if (age and age >= config.ParentalControl.age.value) or service and service in self.blacklist:
-			if self.sessionPinCached:  # Check if the session PIN is cached.
+		return (age and age >= int(config.ParentalControl.age.value)) or service and service in self.blacklist
+
+	# For a group (alternatives), groupService is the service that is going to be played. It is checked as well.
+	#
+	def isServicePlayable(self, ref, callback, session=None, groupService=None):  # Without a callback the PIN is not asked.
+		if self.isProtected(ref):
+			if self.sessionPinCached:
 				return True
 			if callback is None:
 				return False
 			self.session = session
 			self.callback = callback
+			service = ref.toCompareString()
 			title = ("FROM BOUQUET \"userbouquet." in service or "FROM BOUQUET \"subbouquet." in service) and _("This bouquet is protected by a parental control PIN!") or _("This service is protected by a parental control PIN!")
 			if session:
 				RemovePopup("Parental control")
 				if self.PinDlg:
 					self.PinDlg.close()
-				self.PinDlg = session.openWithCallback(boundFunction(self.servicePinEntered, ref), PinInput, triesEntry=config.ParentalControl.retries.servicepin, pinList=self.getPinList(), service=ServiceReference(ref).getServiceName(), title=title, windowTitle=_("Parental Control"), simple=False)
+				self.PinDlg = session.openWithCallback(boundFunction(self.servicePinEntered, ref), PinInput, triesEntry=config.ParentalControl.retries.servicepin, pinList=self.getPinList(), service=ServiceReference(ref).getServiceName(), title=title, windowTitle=_("Parental control"), simple=False, zap=True)
 			else:
-				AddNotificationParentalControl(boundFunction(self.servicePinEntered, ref), PinInput, triesEntry=config.ParentalControl.retries.servicepin, pinList=self.getPinList(), service=ServiceReference(ref).getServiceName(), title=title, windowTitle=_("Parental Control"))
+				AddNotificationParentalControl(boundFunction(self.servicePinEntered, ref), PinInput, triesEntry=config.ParentalControl.retries.servicepin, pinList=self.getPinList(), service=ServiceReference(ref).getServiceName(), title=title, windowTitle=_("Parental control"), zap=True)
 			return False
 		elif groupService and ref.flags & eServiceReference.isGroup:  # The callback still gets the group.
 			return self.isServicePlayable(groupService, lambda ref, group=ref, **options: callback(ref=group, **options), session)
@@ -190,19 +177,23 @@ class ParentalControl:
 	def getProtectionLevel(self, service):
 		return service not in self.blacklist and -1 or 0
 
-	def getConfigValues(self):  # Read all values from the configuration.
+	def isServiceProtectionBouquet(self, service):
+		return service in self.blacklist and TYPE_BOUQUETSERVICE in self.blacklist[service]
+
+	def getConfigValues(self):
 		self.checkPinInterval = False
 		self.checkPinIntervalCancel = False
 		self.checkSessionPin = False
+
 		self.sessionPinCached = False
 		self.pinIntervalSeconds = 0
 		self.pinIntervalSecondsCancel = 0
+
 		self.storeServicePin = config.ParentalControl.storeservicepin.value
-		if self.storeServicePin == "never":
-			pass
-		elif self.storeServicePin == "standby":
+
+		if self.storeServicePin == "standby":
 			self.checkSessionPin = True
-		else:
+		elif self.storeServicePin != "never":
 			self.checkPinInterval = True
 			iMinutes = float(self.storeServicePin)
 			iSeconds = int(iMinutes * 60)
@@ -211,40 +202,48 @@ class ParentalControl:
 	def standbyCounterCallback(self, configElement):
 		self.resetSessionPin()
 
-	def resetSessionPin(self):  # Reset the session PIN, stop the timer.
+	def resetSessionPin(self):
 		self.updateBlacklist(release=self.sessionPinCached)  # The bouquets can also be edited by other tools, for example by the web interface.
 		self.sessionPinCached = False
 		self.hideBlacklist()
+		refreshServiceList()
 
 	def getCurrentTimeStamp(self):
-		return time()
+		return time.time()
 
 	def getPinList(self):
 		return [x.value for x in config.ParentalControl.servicepin]
 
 	def setSessionPinCached(self):
-		if self.checkSessionPin is True:
+		if self.checkSessionPin:
 			self.sessionPinCached = True
-		if self.checkPinInterval is True:
+		if self.checkPinInterval:
 			self.sessionPinCached = True
 			self.sessionPinTimer.startLongTimer(self.pinIntervalSeconds)
 
 	def servicePinEntered(self, service, result=None):
-		if result is not None and result:
+		if result in ("zapup", "zapdown"):
+			from Screens.InfoBar import InfoBar
+			InfoBarInstance = InfoBar.instance
+			if InfoBarInstance and hasattr(InfoBarInstance, "servicelist"):
+				InfoBarInstance.servicelist.servicelist.setCurrent(service)
+				if result == "zapdown":
+					InfoBarInstance.servicelist.servicelist.moveDown()
+
+				else:
+					InfoBarInstance.servicelist.servicelist.moveUp()
+				InfoBarInstance.servicelist.zap()
+		elif result:
 			self.setSessionPinCached()
 			self.hideBlacklist()
 			self.callback(ref=service, forceRestart=True)
-		else:  # This is the new function of caching canceling of service PIN.
-			if result is not None:
-				messageText = _("The PIN code entered is incorrect!")
-				if self.session:
-					self.session.open(MessageBox, messageText, MessageBox.TYPE_INFO, timeout=3)
-				else:
-					AddPopup(messageText, MessageBox.TYPE_ERROR, timeout=3)
+		elif result == False:
+			messageText = _("The PIN code you entered is wrong.")
+			if self.session:
+				self.session.open(MessageBox, messageText, MessageBox.TYPE_INFO, timeout=5)
+			else:
+				AddPopup(messageText, MessageBox.TYPE_ERROR, timeout=5)
 
-	# Replaces saveWhiteList and saveBlackList. (I don't like
-	# to have two functions with identical code.)
-	#
 	def saveListToFile(self, sWhichList, vList):
 		lines = []
 		for sService, sType in vList.items():
@@ -266,43 +265,42 @@ class ParentalControl:
 			return False
 		return True
 
-	# Replaces openWhiteList and openBlackList. (I don't like
-	# to have two functions with identical code.)
-	#
 	def openListFromFile(self, sWhichList):
 		result = {}
-		lines = fileReadLines(resolveFilename(SCOPE_CONFIG, sWhichList), default=[], source=MODULE_NAME)
-		for line in lines:
-			self.serviceMethodWrapper(line.strip(), self.addServiceToList, result)
+		try:
+			for x in open(resolveFilename(SCOPE_CONFIG, sWhichList), 'r'):
+				sPlain = x.strip()
+				self.serviceMethodWrapper(sPlain, self.addServiceToList, result)
+		except:
+			pass
 		return result
 
-	# Replaces addWhitelistService and addBlacklistService. The lists are not only lists of service references
-	# any more, they are named lists with the service as key and an array of types as value:
-	#
 	def addServiceToList(self, service, type, vList):
 		if service in vList:
-			if type not in vList[service]:
+			if not type in vList[service]:
 				vList[service].append(type)
 		else:
 			vList[service] = [type]
 
-	def removeServiceFromList(self, service, type, vList):  # Replaces deleteWhitelistService and deleteBlacklistService.
+	def removeServiceFromList(self, service, type, vList):
 		if service in vList:
 			if type in vList[service]:
 				vList[service].remove(type)
 			if not vList[service]:
 				del vList[service]
 
-	def readServicesFromBouquet(self, sBouquetSelection, formatstring):  # This method gives back a list of services for a given bouquet.
+	def readServicesFromBouquet(self, sBouquetSelection, formatstring):
 		serviceHandler = eServiceCenter.getInstance()
-		root = eServiceReference(sBouquetSelection)
+		refstr = sBouquetSelection
+		root = eServiceReference(refstr)
 		path = root.getPath()
 		bouquetStart = path.find("FROM BOUQUET")
 		if bouquetStart >= 0:  # A bouquet query skips hidden services unless a filter rejects them, and "bouquet" never matches, so all members are returned. This also replaces a service type filter.
 			root.setPath(f"(bouquet == all) {path[bouquetStart:]}")
-		serviceList = serviceHandler.list(root)
-		if serviceList is not None:
-			return serviceList.getContent("CN", True)  # (ServiceCompareString, Name)
+		list = serviceHandler and serviceHandler.list(root)
+		if list:
+			services = list.getContent("CN", True)
+			return services
 		return []
 
 	# Read the services of the protected bouquets again after a bouquet was moved. Only movedServices can lose their
@@ -323,8 +321,10 @@ class ParentalControl:
 	def save(self):
 		return self.saveListToFile(LIST_BLACKLIST, self.blacklist) if self.filesOpened else True
 
-	def open(self):
+	def open(self, save=False):
 		oldBlacklist = self.blacklist if self.filesOpened else {}
+		if save:
+			self.save()
 		self.blacklist = self.openListFromFile(LIST_BLACKLIST)
 		if not self.filesOpened and not config.ParentalControl.serviceFlagsMigrated.value:
 			self.migrateServiceFlags()
@@ -333,10 +333,17 @@ class ParentalControl:
 		self.hideBlacklist()
 		if oldBlacklist and not self.blacklist:  # Without protected services hideBlacklist does not refresh the service list.
 			refreshServiceList()
-		if not self.filesOpened:  # Reset PIN cache on standby. Use StandbyCounter-Config-Callback.
+		if not self.filesOpened:
 			config.misc.standbyCounter.addNotifier(self.standbyCounterCallback, initial_call=False)
 			self.filesOpened = True
-			refreshServiceList()
+		refreshServiceList()
+
+	def __getattr__(self, name):
+		if name in ('blacklist', 'whitelist'):
+			if not self.filesOpened:
+				self.open()
+				return getattr(self, name)
+		raise AttributeError(name)
 
 	# Older versions used FLAG_DONT_SHOW to hide the protected services and the direct members of the protected
 	# bouquets. It is saved in the lamedb, so these services would stay hidden when the PIN was entered. This is
@@ -380,6 +387,28 @@ class ParentalControl:
 						eDVBDB.getInstance().removeFlag(eServiceReference(ref), FLAG_IS_PARENTAL_PROTECTED)
 			if refresh:
 				refreshServiceList()
+
+	def setHideFlag(self, ref, flag):
+		if TYPE_BOUQUET in ref:
+			if "alternatives" in ref or TYPE_BOUQUETSERVICE in self.blacklist[ref]:
+				return
+			ref = ref.split(":")
+			ref[1], ref[9] = '519', '1'
+			ref_remove = eServiceReference(":".join(ref))
+			ref[1], ref[9] = '7', '0'
+			ref_add = eServiceReference(":".join(ref))
+			if flag:
+				ref_remove, ref_add = ref_add, ref_remove
+			list = eServiceCenter.getInstance().list(eServiceReference('1:7:1:0:0:0:0:0:0:0:FROM BOUQUET "bouquets.%s" ORDER BY bouquet' % ('tv' if ref[2] == '1' else 'radio')))
+			if list:
+				mutableList = list.startEdit()
+				if not mutableList.addService(ref_add, ref_remove):
+					mutableList.removeService(ref_remove, False)
+		else:
+			if flag:
+				eDVBDB.getInstance().addFlag(eServiceReference(ref), FLAG_IS_PARENTAL_PROTECTED_HIDDEN)
+			else:
+				eDVBDB.getInstance().removeFlag(eServiceReference(ref), FLAG_IS_PARENTAL_PROTECTED_HIDDEN)
 
 
 parentalControl = ParentalControl()

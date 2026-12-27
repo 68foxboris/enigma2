@@ -179,6 +179,7 @@ self.session.openWithCallback(msgClosed, EpgDeleteMsg)
 				<item key="oscam_info" level="0" text="OSCam Information" weight="60"><screen module="OScamInfo" screen="OSCamInfo" /></item>
 				<item key="softcsa_settings" level="0" text="SoftCSA Settings" weight="105" requires="HasSoftCSA"><setup setupKey="SoftCSA" /></item>
 				<item key="streamrelay_settings" level="2" text="Stream Relay Settings" weight="110"><screen module="SoftcamSetup" screen="StreamRelaySetup" /></item>
+				<item key="parental_setup" level="0" text="Parental Control Settings" weight="200"><screen module="ParentalControlSetup" screen="ParentalControlSetup" /></item>
 			</menu>
 			<!-- Menu / Setup / Software Management -->
 			<item key="parental_setup" weight="15" level="0" text="Parental control"><screen module="ParentalControlSetup" screen="ParentalControlSetup"/></item>
