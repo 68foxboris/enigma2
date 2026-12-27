@@ -2064,7 +2064,6 @@ void eDVBChannelFilePush::paceWinding(const unsigned char *data, int len, int ra
 void eDVBChannelFilePush::filterRecordData(const unsigned char *_data, int len)
 {
 #ifdef GTX_DVB_AV
-#ifdef GTX_DVB_AV
 	if (const int rate = m_wind_rate)
 		paceWinding(_data, len, rate);
 	else if (m_pace_pcr)
