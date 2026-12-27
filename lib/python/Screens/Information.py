@@ -1344,7 +1344,7 @@ class InformationReceiver(InformationBase):
 					info.append(self.formatLine("P2", _("Battery"), f"{device.batteryLevel()}%"))
 				if device.rssi():
 					info.append(self.formatLine("P2", _("Signal strength"), f"{device.rssi()} dBm"))
-		if BoxInfo.getItem("HasHDMI-CEC") and config.hdmicec.enabled.value:
+		if BoxInfo.getItem("HDMICEC") and config.hdmicec.enabled.value:
 			info.append("")
 			address = config.hdmicec.fixed_physical_address.value if config.hdmicec.fixed_physical_address.value != "0.0.0.0" else _("N/A")
 			info.append(self.formatLine("P1", _("HDMI-CEC address"), address))
