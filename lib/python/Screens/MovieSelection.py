@@ -1467,11 +1467,12 @@ class MovieSelection(Screen, HelpableScreen, SelectionEventInfo, InfoBarBase, Pr
 	def showTagWarning(self):
 		self.session.open(MessageBox, _("No tags are set on these movies."), MessageBox.TYPE_ERROR)
 
-	def selectMovieLocation(self, title, callback):
+	def selectMovieLocation(self, title, callback, autoAdd=True):
 		bookmarks = [(f"({_("Other")}...)", None)]
 		buildMovieLocationList(bookmarks)
 		self.onMovieSelected = callback
 		self.movieSelectTitle = title
+		self.movieSelectAutoAdd = autoAdd
 		self.session.openWithCallback(self.gotMovieLocation, ChoiceBox, title=title, list=bookmarks)
 
 	def gotMovieLocation(self, choice):
@@ -1486,7 +1487,8 @@ class MovieSelection(Screen, HelpableScreen, SelectionEventInfo, InfoBarBase, Pr
 					self.gotMovieLocation,
 					MovieLocationBox,
 					self.movieSelectTitle,
-					config.movielist.last_videodir.value
+					config.movielist.last_videodir.value,
+					autoAdd=self.movieSelectAutoAdd
 				)
 				return
 			choice = choice[1]
@@ -1755,6 +1757,7 @@ class MovieSelection(Screen, HelpableScreen, SelectionEventInfo, InfoBarBase, Pr
 					inlist.append(d)
 			self.onMovieSelected = self.gotMoveMovieDest
 			self.movieSelectTitle = title
+			self.movieSelectAutoAdd = False  # A move destination is no bookmark.
 			self.session.openWithCallback(self.gotMovieLocation, ChoiceBox, title=title, list=bookmarks)
 
 	def gotMoveMovieDest(self, choice):
@@ -1784,7 +1787,7 @@ class MovieSelection(Screen, HelpableScreen, SelectionEventInfo, InfoBarBase, Pr
 			if info is None:  # Special case.
 				return
 			name = info and info.getName(current) or _("this recording")
-			self.selectMovieLocation(title=f"{_("Select copy destination for:")} {name}", callback=self.gotCopyMovieDest)
+			self.selectMovieLocation(title=f"{_("Select copy destination for:")} {name}", callback=self.gotCopyMovieDest, autoAdd=False)
 
 	def gotCopyMovieDest(self, choice):
 		if not choice:
