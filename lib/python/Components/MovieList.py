@@ -1,7 +1,7 @@
 # flake8: noqa: F401
 
 from os import stat
-from os.path import join, normpath, realpath, split, splitext
+from os.path import join, normpath, realpath, split, splitext, basename
 from struct import Struct
 from random import shuffle
 from time import localtime, strftime
@@ -388,11 +388,11 @@ class MovieList(GUIComponent):
 				defaultSize = self.fontSizesMinimal[0]
 			font = fonts.get("MovieListIcons", ("enigma2icons", defaultSize))
 			self.iconFontSize = max(1, min(font[1], self.itemHeight - 4))
-			self.l.setFont(2, gFont(font[0], self.iconFontSize))
+			self.l.setFont(3, gFont(font[0], self.iconFontSize))
 
 	def iconEntry(self, icon, pos, size):
 		if isinstance(icon, SkinIcon):
-			return icon.entry(pos, size, 2)
+			return icon.entry(pos, size, 3)
 		return MultiContentEntryPixmapAlphaBlend(pos=pos, size=size, png=icon, flags=BT_SCALE | BT_KEEP_ASPECT_RATIO)
 
 	def invalidateItem(self, index):
@@ -818,7 +818,7 @@ class MovieList(GUIComponent):
 		if isDir:
 			if info is None:
 				return (-2, "", 0)
-			name = os.path.basename(ref.getPath().rstrip("/"))
+			name = basename(ref.getPath().rstrip("/"))
 			if name == ".Trash":
 				return (-1, "", 0)
 
