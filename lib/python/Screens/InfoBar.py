@@ -58,7 +58,7 @@ class InfoBar(InfoBarBase, InfoBarShowHide,
 				"showMovies": (self.showMovies, _("Play recorded movies...")),
 				"showRadio": (self.showRadioButton, _("Open Radio bouquet selection")),  # RADIO (Break).
 				"showTv": (self.showTvButton, _("Open TV bouquet selection")),  # TV (Break).
-				"togleTvRadio": (self.togleTvRadio, _("Toggles between TV and Radio")),  # Not defined in keymap!
+				"toggleTvRadio": (self.toggleTvRadio, _("Toggles between TV and Radio")),  # Not defined in keymap!
 			}, prio=2)
 
 		self["InstantExtensionsActions"] = HelpableActionMap(self, ["InfobarExtensions"],
@@ -130,7 +130,7 @@ class InfoBar(InfoBarBase, InfoBarShowHide,
 
 	def showTvButton(self):
 		if boxtype.startswith('gb') or boxtype in ('classm', 'genius', 'evo', 'galaxym6', 'gtcombo', 'gtxcombo', 'amlx3sd', 'amlx4sd', 'amlgxlsd', 'sf8008', 'sf8008m', 'sx988', 'ip8', 'og2ott4k', 'og2s4k', 'sfx6008'):
-			self.togleTvRadio()
+			self.toggleTvRadio()
 		elif boxtype in ('uniboxhd1', 'uniboxhd2', 'uniboxhd3', 'sezam5000hd', 'mbtwin'):
 			self.showMovies()
 		else:
@@ -149,7 +149,7 @@ class InfoBar(InfoBarBase, InfoBarShowHide,
 
 	def showRadioButton(self):
 		if boxtype.startswith('gb') or boxtype in ('classm', 'genius', 'evo', 'galaxym6', 'uniboxhd1', 'uniboxhd2', 'uniboxhd3', 'sezam5000hd', 'mbtwin', 'beyonwizt3'):
-			self.togleTvRadio()
+			self.toggleTvRadio()
 		else:
 			self.showRadio()
 
@@ -165,7 +165,7 @@ class InfoBar(InfoBarBase, InfoBarShowHide,
 			from Screens.ChannelSelection import ChannelSelectionRadio  # Avoid a circular import during InfoBar initialization.
 			self.session.openWithCallback(self.ChannelSelectionRadioClosed, ChannelSelectionRadio, self)
 
-	def togleTvRadio(self):
+	def toggleTvRadio(self):
 		if self.radioTV == 1:
 			self.radioTV = 0
 			self.showTv()
