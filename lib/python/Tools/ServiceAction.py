@@ -116,6 +116,9 @@ class ServiceAction:
 
     @classmethod
     def netscan(cls, cidr: str, ports: "list[int]", callback, timeout: int = 10000) -> "ServiceAction":
+        """NETSCAN,<cidr>,<port>[,<port>…] → active TCP connect-scan of <cidr>,
+        writes /var/run/netscan → callback(exitCode)."""
+        data = cidr + "".join(f",{port}" for port in ports)
         obj = cls(cidr)
         portArgs = " ".join(str(p) for p in ports)
         obj._run(f"/usr/sbin/netscan {cidr} {portArgs}", callback, timeout)
