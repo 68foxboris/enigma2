@@ -17,6 +17,7 @@
 #include <memory>
 #include <stack>
 #include <list>
+#include <memory>
 #include <vector>
 
 #include <string>
@@ -64,6 +65,9 @@ struct gAnimationWindowSpec {
 	bool show = true;
 	int style = -1;      // < 0: adaptive style
 	int durationMs = 0;
+	// The window's rounded corners; what is behind them stays in place.
+	int radius = 0;
+	uint8_t radiusEdges = 0;
 };
 
 struct gAnimationSelectionSpec : gSelectionMove {
@@ -177,7 +181,7 @@ struct gOpcode
 			gRGB bordercolor;
 			int markedpos;
 			int scrollpos;
-			int *offset;
+			std::shared_ptr<int> offset; // The widget can be deleted before the text is drawn.
 			int tabwidth;
 		} *renderText;
 
@@ -383,7 +387,7 @@ public:
 		RT_UNDERLINE = 512,
 		RT_SCROLL = 1024
 	};
-	void renderText(const eRect &position, const std::string &string, int flags = 0, gRGB bordercolor = gRGB(), int border = 0, int markedpos = -1, int *offset = 0, int tabwidth = -1);
+	void renderText(const eRect &position, const std::string &string, int flags = 0, gRGB bordercolor = gRGB(), int border = 0, int markedpos = -1, const std::shared_ptr<int> &offset = nullptr, int tabwidth = -1);
 
 	void renderPara(eTextPara *para, ePoint offset = ePoint(0, 0));
 
@@ -442,7 +446,7 @@ public:
 	void startAnimation(gAnimationSpec spec);
 	void sendShow(ePoint point, eSize size, int animation = -1, int durationMs = 0);
 	void sendHide(ePoint point, eSize size, int animation = -1, int durationMs = 0);
-	void sendWindowAnimation(bool show, ePoint point, eSize size, int animation, int durationMs, gAnimationToken completion);
+	void sendWindowAnimation(const gAnimationWindowSpec& window, gAnimationToken completion);
 	void sendListboxAnimation(gAnimationSelectionSpec selection);
 	void sendListboxAnimationCancel(unsigned long long source = 0);
 
