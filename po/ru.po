@@ -7311,6 +7311,12 @@ msgstr "Отключить быструю смену каналов"
 msgid "Disable Animations"
 msgstr "Отключить анимацию"
 
+msgid "Disable Broadcast EIT for This Provider"
+msgstr "Отключить трансляцию EIT для этого провайдера"
+
+msgid "Disable Broadcast EIT for This Service"
+msgstr "Отключить трансляцию EIT для этой службы"
+
 msgid "Disable Picture in Picture"
 msgstr "Отключить PiP (картинку в картинке)"
 
@@ -8241,6 +8247,12 @@ msgstr "Включить 5V для антенны"
 
 msgid "Enable debug logs *"
 msgstr "Включить журналы отладки *"
+
+msgid "Enable Broadcast EIT for This Provider"
+msgstr "Включить трансляцию EIT для этого провайдера"
+
+msgid "Enable Broadcast EIT for This Service"
+msgstr "Включить трансляцию EIT для этой службы"
 
 msgid "Enable BT audio"
 msgstr "Включить Bluetooth-аудио"
