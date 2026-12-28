@@ -596,6 +596,7 @@ BoxInfo.setItem("canFlashWithOfgwrite", not (MODEL.startswith("dm")))
 BoxInfo.setItem("CanMeasureFrontendInputPower", eDVBResourceManager.getInstance().canMeasureFrontendInputPower())
 BoxInfo.setItem("canDualBoot", exists("/dev/block/by-name/flag"))
 BoxInfo.setItem("canMultiBoot", MultiBoot.canMultiBoot())
+BoxInfo.setItem("DisplayDigitsOnly", MODEL in ("h7", "h17") and exists("/proc/stb/power/vfd"))  # These displays can't show letters.
 BoxInfo.setItem("HasNewNativeMultiboot", exists("/.newMB"))
 BoxInfo.setItem("HasQuadpip", fileCheck("/proc/stb/video/decodermode"))
 BoxInfo.setItem("HasKexecMultiboot", fileHas("/proc/cmdline", "kexec=1"))
