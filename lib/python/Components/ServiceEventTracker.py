@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 InfoBarCount = 0
 
 
@@ -88,10 +87,14 @@ class ServiceEventTracker:
 		set = ServiceEventTracker
 		set.oldRef = old_ref
 		set.oldServiceStr = old_service and old_service.getPtrString()
-		assert infobar not in set.InfoBarStack, "FATAL: Infobar '" + str(infobar) + "' is already active!"
+		try:
+			if infobar.instance:
+				raise AssertionError("FATAL: Infobar '" + str(infobar) + "' is already active!")
+		except Exception:
+			pass
 		set.InfoBarStack.append(infobar)
 		set.InfoBarStackSize += 1
-		# print("ServiceEventTracker set active '" + str(infobar) + "'")
+#		print "ServiceEventTracker set active '" + str(infobar) + "'"
 
 	@staticmethod
 	def popActiveInfoBar():
@@ -104,8 +107,13 @@ class ServiceEventTracker:
 			old_service = nav.getCurrentService()
 			set.oldServiceStr = old_service and old_service.getPtrString()
 			set.oldRef = nav.getCurrentlyPlayingServiceOrGroup()
-			# if set.InfoBarStackSize:
-			# print("ServiceEventTracker reset active '" + str(stack[set.InfoBarStackSize-1]) + "'")
+#			if set.InfoBarStackSize:
+#				print "ServiceEventTracker reset active '" + str(stack[set.InfoBarStackSize-1]) + "'"
+
+	@staticmethod
+	def getActiveInfoBar():
+		set = ServiceEventTracker
+		return set.InfoBarStackSize and set.InfoBarStack[set.InfoBarStackSize - 1] or None
 
 	def __init__(self, screen, eventmap):
 		self.__screen = screen
