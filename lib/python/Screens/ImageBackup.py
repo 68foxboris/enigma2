@@ -607,6 +607,7 @@ class ImageBackup(Screen):
 			name = "recovery_emmc" if BoxInfo.getItem("canRecovery") and recovery else "usb"
 			cmdLines.append(f"{self.echoCmd} 3 > /proc/sys/vm/drop_caches")  # Clear memory caches.
 			cmdLines.append(f"{self.echoCmd} \"{_("Create backup image zip file.")}\"")
+			cmdLines.append(f"ZipName=$Distro-$ImageVersion-{boxName}-backup-`{self.dateCmd} +\"%Y%m%d_%H%M\"`_{name}.zip")
 			# Only zip a complete backup.
 			cmdLines.append(f"if {" && ".join(f"[ -r {quote(x)} ]" for x in checkFiles)} && {self.zipCmd} a -r -bt -bd -bso0 {target}/$ZipName {join(mainDestinationRoot, "*")}; then")
 			cmdLines.append(f"\t{self.syncCmd}")
