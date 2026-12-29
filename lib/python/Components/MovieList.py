@@ -1,15 +1,11 @@
-# flake8: noqa: F401
-
+# -*- coding: utf-8 -*-
 from os import stat
-from os.path import join, normpath, realpath, split, splitext, basename
+from os.path import join, normpath, realpath, split, splitext
 from struct import Struct
 from random import shuffle
 from time import localtime, strftime
-from Tools.Directories import resolveFilename
-from Screens.LocationBox import defaultInhibitDirs
-import NavigationInstance
 
-from enigma import BT_KEEP_ASPECT_RATIO, BT_SCALE, BT_ALIGN_CENTER, RT_HALIGN_LEFT, RT_HALIGN_RIGHT, RT_VALIGN_CENTER, eListbox, eListboxPythonMultiContent, eServiceCenter, eServiceReference, eSize, eTimer, gFont, iServiceInformation
+from enigma import BT_KEEP_ASPECT_RATIO, BT_SCALE, BT_ALIGN_CENTER, RT_HALIGN_LEFT, RT_HALIGN_RIGHT, RT_VALIGN_CENTER, eListbox, eListboxPythonMultiContent, eServiceCenter, eServiceFactoryFS, eServiceReference, eSize, eTimer, gFont, iServiceInformation
 
 from Components.GUIComponent import GUIComponent
 from Components.Language import alphabeticSortKey
@@ -18,9 +14,9 @@ from Tools.Directories import resolveFilename
 from Screens.LocationBox import defaultInhibitDirs
 import NavigationInstance
 
+from Components.SkinIcon import SkinIcon, loadSkinIcon
 from Tools.FuzzyDate import FuzzyTime
 from ServiceReference import ServiceReference
-from Components.SkinIcon import SkinIcon, loadSkinIcon
 from Components.MultiContent import MultiContentEntryText, MultiContentEntryPixmapAlphaBlend, MultiContentEntryProgress
 from Components.config import config
 from Components.FileList import AUDIO_EXTENSIONS, DVD_EXTENSIONS, IMAGE_EXTENSIONS, MOVIE_EXTENSIONS, KNOWN_EXTENSIONS
@@ -80,7 +76,7 @@ def moviePlayState(cutsFileName, ref, length):
 			if len(data) < cutsParser.size:
 				break
 			cut, cutType = cutsParser.unpack(data)
-			if cutType == 3: # undocumented, but 3 appears to be the stop
+			if cutType == 3:  # undocumented, but 3 appears to be the stop
 				lastPosition = cut
 		f.close()
 		# See what we have in RAM (it might help)
@@ -102,7 +98,6 @@ def moviePlayState(cutsFileName, ref, length):
 		if lastPosition >= length:
 			return 100
 		return (100 * lastPosition) // length
-		return min(100, max(0, result))
 	except Exception:
 		last = lastPlayPosFromCache(ref)
 		if last:
@@ -424,8 +419,7 @@ class MovieList(GUIComponent):
 			else:
 				p = split(pathName)
 				if not p[1]:
-					# if path ends in "/", p is blank.
-					p = split(p[0])
+					p = split(p[0])  # If path ends in "/", p is blank.
 				txt = p[1]
 				if txt == ".Trash":
 					res.append(self.iconEntry(self.iconTrash, (self.spaceLeft, self.trashShift), (iconSize, iconSize)))
@@ -441,12 +435,12 @@ class MovieList(GUIComponent):
 		if (data == -1) or (data is None):
 			data = MovieListData()
 			cur_idx = self.l.getCurrentSelectionIndex()
-			x = self.list[cur_idx] # x = ref,info,begin,...
+			x = self.list[cur_idx]  # x = ref,info,begin,...
 			if config.usage.load_length_of_movies_in_moviellist.value:
-				data.len = x[1].getLength(x[0]) #recalc the movie length...
+				data.len = x[1].getLength(x[0])  # recalc the movie length...
 			else:
-				data.len = 0 #dont recalc movielist to speedup loading the list
-			self.list[cur_idx] = (x[0], x[1], x[2], data) #update entry in list... so next time we don"t need to recalc
+				data.len = 0  # dont recalc movielist to speedup loading the list
+			self.list[cur_idx] = (x[0], x[1], x[2], data)  # update entry in list... so next time we don"t need to recalc
 			if config.movielist.show_underlines.value:
 				data.txt = info.getName(serviceref)
 			else:
@@ -465,7 +459,7 @@ class MovieList(GUIComponent):
 					data.icon = self.iconMovieRec
 			elif self.playInBackground and serviceref == self.playInBackground:
 				data.icon = self.iconMoviePlay
-			elif pathName.endswith(".tmpcut.ts"): # cutting with moviecut plugin to same filename
+			elif pathName.endswith(".tmpcut.ts"):  # cutting with moviecut plugin to same filename
 				data.icon = self.iconCutting
 			else:
 				switch = config.usage.show_icons_in_movielist.value
@@ -475,8 +469,7 @@ class MovieList(GUIComponent):
 						if config.usage.movielist_unseen.value:
 							data.icon = self.iconUnwatched
 					else:
-						part_index = min(4, max(0, data.part // 25))
-						data.icon = self.iconPart[part_index]
+						data.icon = self.iconPart[data.part // 25]
 				elif switch == "p" or switch == "s":
 					if data.part is None:
 						if config.usage.movielist_unseen.value:
@@ -515,7 +508,7 @@ class MovieList(GUIComponent):
 
 		begin_string = ""
 		if begin > 0:
-			begin_string = ", ".join(FuzzyTime(begin, inPast = True))
+			begin_string = ", ".join(FuzzyTime(begin, inPast=True))
 
 		ih = self.itemHeight
 		if self.list_type == MovieList.LISTTYPE_ORIGINAL:
@@ -695,10 +688,17 @@ class MovieList(GUIComponent):
 				from Components.ParentalControl import parentalControl
 				if not parentalControl.sessionPinCached and parentalControl.isProtected(serviceref) and config.ParentalControl.storeservicepin.value != "never" and config.ParentalControl.hideBlacklist.value:
 					continue
-			info = serviceHandler.info(serviceref)
-			if info is None:
+			path = serviceref.getPath()
+			if serviceref.flags & eServiceReference.isIdleFileLink:
+				serviceref.flags &= ~eServiceReference.isIdleFileLink
 				info = justStubInfo
-			begin = info.getInfo(serviceref, iServiceInformation.sTimeCreate)
+				begin = 0
+			else:
+				info = serviceHandler.info(serviceref)
+				if info is None:
+					info = justStubInfo
+				idle = bool(serviceref.flags & eServiceReference.mustDescent) and eServiceFactoryFS.isIdleAutomount(path)
+				begin = 0 if idle else info.getInfo(serviceref, iServiceInformation.sTimeCreate)
 			if serviceref.flags & eServiceReference.mustDescent:
 				self.list.append((serviceref, info, begin, -1))
 				numberOfDirs += 1
@@ -775,7 +775,7 @@ class MovieList(GUIComponent):
 		rautotags = {}  # Reverse the dictionary to see which unique movie each tag now references.
 		for tag, movies in autotags.items():
 			if (len(movies) > 1):
-				movies = tuple(movies) # A tuple can be hashed, but a list not
+				movies = tuple(movies)  # A tuple can be hashed, but a list not
 				item = rautotags.get(movies, [])
 				if not item:
 					rautotags[movies] = item
@@ -783,7 +783,7 @@ class MovieList(GUIComponent):
 		self.tags = {}
 		for movies, tags in rautotags.items():
 			movie = movies[0]
-			tags.sort(key=movie.find) # format the tag lists so that they are in "original" order
+			tags.sort(key=movie.find)  # format the tag lists so that they are in "original" order
 			first = movie.find(tags[0])
 			last = movie.find(tags[-1]) + len(tags[-1])
 			match = movie
@@ -811,41 +811,39 @@ class MovieList(GUIComponent):
 		for tag in realtags:
 			self.tags[tag] = set([tag])
 
-	def buildSortKey(self, x, flat=False, byTime=False):
-		ref, info, begin, _ = x
-		isDir = ref.flags & eServiceReference.mustDescent
-
-		if isDir:
-			if info is None:
-				return (-2, "", 0)
-			name = basename(ref.getPath().rstrip("/"))
-			if name == ".Trash":
-				return (-1, "", 0)
-
-		group = 0 if isDir and not flat else 1
-		if byTime:
-			return (group, (False, ""), -begin)
-
-		if not isDir:
-			name = info and info.getName(ref)
-		return (group, alphabeticSortKey(name), -begin)
-
 	def buildAlphaNumericSortKey(self, x):
-		return self.buildSortKey(x)
+		# x = ref,info,begin,...
+		ref = x[0]
+		name = x[1] and x[1].getName(ref)
+		name = alphabeticSortKey(name)
+		if ref.flags & eServiceReference.mustDescent:
+			return (0, name, -x[2])
+		return (1, name, -x[2])
 
 	def buildAlphaNumericFlatSortKey(self, x):
-		return self.buildSortKey(x, flat=True)
+		# x = ref,info,begin,...
+		ref = x[0]
+		name = x[1] and x[1].getName(ref)
+		if name and ref.flags & eServiceReference.mustDescent:
+			# only use directory basename for sorting
+			p = split(name)
+			if not p[1]:
+				# if path ends in "/", p is blank.
+				p = split(p[0])
+			name = p[1]
+		# print(f"Sorting for -{name}-")
+
+		return (1, alphabeticSortKey(name), -x[2])
 
 	def buildBeginTimeSortKey(self, x):
-		return self.buildSortKey(x, byTime=True)
-
-	def buildGroupwiseSortkey(self, x):
-		# Sort recordings by date, sort MP3 and stuff by name
 		ref = x[0]
-		if ref.type >= eServiceReference.idUser or ref.flags & eServiceReference.mustDescent:
-			return self.buildAlphaNumericSortKey(x)
-		else:
-			return self.buildBeginTimeSortKey(x)
+		if ref.flags & eServiceReference.mustDescent:
+			return (0, (False, ""), -x[2])
+		return (1, (False, ""), -x[2])
+
+	def buildGroupwiseSortkey(self, x):  # Sort recordings by date, sort MP3 and stuff by name
+		ref = x[0]  # x = ref, info, begin, ...
+		return self.buildAlphaNumericSortKey(x) if ref.type >= eServiceReference.idUser or ref.flags & eServiceReference.mustDescent else self.buildBeginTimeSortKey(x)
 
 	def moveTo(self, serviceref):
 		index = self.findService(serviceref)
