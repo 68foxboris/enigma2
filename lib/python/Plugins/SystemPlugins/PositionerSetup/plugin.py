@@ -5,12 +5,12 @@ from Plugins.Plugin import PluginDescriptor
 from Screens.MessageBox import MessageBox
 
 
-def getUsableRotorNims(onlyFirst=False):
+def getUsableRotorNims(only_first=False):
 	usableNims = []
 	for slot in nimmanager.getNimListOfType("DVB-S"):
-		if not nimmanager.nim_slots[slot].isFBCLink() and nimmanager.getRotorSatListForNim(slot, onlyFirst=onlyFirst):
+		if not nimmanager.nim_slots[slot].isFBCLink() and nimmanager.getRotorSatListForNim(slot, only_first=only_first):
 			usableNims.append(slot)
-			if onlyFirst:
+			if only_first:
 				break
 	return usableNims
 
@@ -41,7 +41,7 @@ def PositionerMain(session, **kwargs):
 
 
 def PositionerSetupStart(menuid, **kwargs):
-	if menuid == "scan" and getUsableRotorNims(onlyFirst=True):
+	if menuid == "scan" and getUsableRotorNims(only_first=True):
 		return [(_("Positioner setup"), PositionerMain, "positioner_setup", None)]
 	return []
 
