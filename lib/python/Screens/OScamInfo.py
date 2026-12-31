@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # PYTHON IMPORTS
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
@@ -27,8 +28,8 @@ from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Screens.Setup import Setup
 from Tools.BoundFunction import boundFunction
-from Tools.Directories import fileExists, resolveFilename, SCOPE_CURRENT_SKIN
 from Tools.ServiceAction import ServiceAction
+from Tools.Directories import resolveFilename, SCOPE_CURRENT_SKIN
 
 # GLOBALS
 MODULE_NAME = __name__.split(".")[-1]
@@ -78,7 +79,12 @@ class OSCamGlobals():
 						fmt=fmt, part=part, label=label, log=log)
 		return webifok, api, url, signstatus, result
 
-	def parseWebIFJSON(self, result, tag="oscam"):
+	if exists("/tmp/.ncam/ncam.version"):
+		TAG="ncam"
+	else:
+		TAG="oscam"
+
+	def parseWebIFJSON(self, result, tag=TAG):
 		if not result:
 			return None
 		try:
@@ -100,7 +106,7 @@ class OSCamGlobals():
 		cam, api = "ncam", "api"
 		webif = ipv6compiled = False
 		port = signstatus = data = error = conffile = url = verfile = None
-		cam = cam if fileExists("/tmp/.ncam/ncam.version") else "oscam"
+		cam = cam if exists("/tmp/.ncam/ncam.version") else "oscam"
 		verfilename = f"{cam}.version"
 		api = f"{cam}{api}"
 		if config.oscaminfo.userDataFromConf.value:  # Find and parse running oscam, ncam (auto)
@@ -149,7 +155,7 @@ class OSCamGlobals():
 
 	def getUserData(self):
 		ret = _("No system softcam configured!")
-		if fileExists("/tmp/.ncam/ncam.version") or fileExists("/tmp/.oscam/oscam.version"):
+		if exists("/tmp/.ncam/ncam.version") or exists("/tmp/.oscam/oscam.version"):
 			webif, port, api, ipv6compiled, signstatus, conffile, error = self.confPath()  # (True, 'http', '127.0.0.1', '8080', '/etc/tuxbox/config/oscam-trunk/', True, 'CN=...', 'oscam.conf', None)
 			ip, proto, blocked = "127.0.0.1", "http", False  # Assume that oscam webif is NOT blocking localhost, IPv6 is also configured if it is compiled in, and no user and password are required
 			user = pwd = None
@@ -195,8 +201,8 @@ class OSCamGlobals():
 		elif part in ["restart", "shutdown"]:
 			url = f"{proto}://{ip}:{port}/shutdown.html?action={part}"
 		elif label:
-			key = "file" if part == "files" else "label"                         # e.g. http://127.0.0.1:8080/oscamapi.html?part=files&file=oscam.conf
-			url = f"{proto}://{ip}:{port}/{api}.{fmt}?part={part}&{key}={label}"  # e.g. http://127.0.0.1:8080/oscamapi.json?part=entitlement&label=MyReader  # e.g. http://127.0.0.1:8080/oscamapi.json?part=entitlement&label=MyReader
+			key = "file" if part == "files" else "label"                                            # e.g. http://127.0.0.1:8080/oscamapi.html?part=files&file=oscam.conf
+			url = f"{proto}://{ip}:{port}/{api}.{fmt}?part={part}&{key}={label}"                    # e.g. http://127.0.0.1:8080/oscamapi.json?part=entitlement&label=MyReader
 		opener = build_opener(webhandler)
 		if username and password and url:
 			pwman = HTTPPasswordMgrWithDefaultRealm()
@@ -382,7 +388,7 @@ class OSCamInfo(Screen, OSCamGlobals):
 		self.bgColors = parameters.get("OSCamInfoBGcolors", (0x10fcfce1, 0x10f1f6e6, 0x10e2e0ef))
 
 	def onLayoutFinished(self):
-		if fileExists("/tmp/.ncam/ncam.version"):
+		if exists("/tmp/.ncam/ncam.version"):
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/NcamLogo.png")
 		else:
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/OscamLogo.png")
@@ -463,18 +469,18 @@ class OSCamInfo(Screen, OSCamGlobals):
 				return
 			sysinfo = jsonData.get("sysinfo", {})
 			# GENERAL INFOS (timing, memory usage)
-			stime_iso = json.get("starttime", None)
+			stime_iso = jsonData.get("starttime", None)
 			stime_dt = self.parseTimestamp(stime_iso)
 			starttime = "Start Time: %s - %s" % (stime_dt.strftime("%x"), stime_dt.strftime("%X")) if stime_dt else (na, na)
-			runtime = "%s Run Time: %s" % (camname, json.get("runtime", na))
-			version = "%s: %s" % (camname, json.get("version", na))
-			srvidfile = "srvidfile: %s" % json.get("srvidfile", na)
+			runtime = "%s Run Time: %s" % (camname, jsonData.get("runtime", na))
+			version = "%s: %s" % (camname, jsonData.get("version", na))
+			srvidfile = "srvidfile: %s" % jsonData.get("srvidfile", na)
 			url = "%s: %s//%s" % (_("Host"), url.split('/')[0], url.split('/')[2])
 			signed = "%s: %s" % (_("Signed by"), signstatus) if signstatus else ""
 			rulist = []
 			# MAIN INFOS {'s': 'server', 'h': 'http', 'p': 'proxy', 'r': 'reader', 'c': 'cccam_ext', 'x': 'cache exchange', 'm': 'monitor'}
 			outlist = []
-			for client in json.get("status", {}).get("client", []):
+			for client in jsonData.get("status", {}).get("client", []):
 				connection = client.get("connection", {})
 				request = client.get("request", {})
 				times = client.get("times", {})
@@ -792,7 +798,7 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 			self.loop.start(config.oscaminfo.autoUpdate.value * 1000, False)
 
 	def onLayoutFinished(self):
-		if fileExists("/tmp/.ncam/ncam.version"):
+		if exists("/tmp/.ncam/ncam.version"):
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/NcamLogo.png")
 		else:
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/OscamLogo.png")
@@ -843,7 +849,6 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 	def getJSONentitlements(self):
 		entitleslist = []
 		webifok, api, url, signstatus, result = self.openWebIF(part="entitlement", label=self.readeruser)  # read JSON-entitlements
-		tag = {"oscamapi": ("oscam"), "ncamapi": ("ncam")}.get(api)
 		jsonData = self.parseWebIFJSON(result) if webifok else None
 		if jsonData is not None:
 			entitlements = jsonData.get("entitlements", [])
@@ -867,7 +872,6 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 	def getJSONstats(self):
 		entitleslist = []
 		webifok, api, url, signstatus, result = self.openWebIF()  # read JSON-status
-		tag = {"oscamapi": ("oscam"), "ncamapi": ("ncam")}.get(api)
 		jsonData = self.parseWebIFJSON(result) if webifok else None
 		if jsonData is not None:
 			self.clients = jsonData.get("status", {}).get("client", [])
@@ -1046,7 +1050,7 @@ class OSCamEntitleDetails(Screen, OSCamGlobals):
 		self.onLayoutFinish.append(self.onLayoutFinished)
 
 	def onLayoutFinished(self):
-		if fileExists("/tmp/.ncam/ncam.version"):
+		if exists("/tmp/.ncam/ncam.version"):
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/NcamLogo.png")
 		else:
 			Logo = resolveFilename(SCOPE_CURRENT_SKIN, "icons/OscamLogo.png")
