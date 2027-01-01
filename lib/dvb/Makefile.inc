@@ -36,6 +36,9 @@ dvb_libenigma_dvb_a_SOURCES = \
 	dvb/volume.cpp \
 	dvb/warmstart.cpp \
 	dvb/streamserver.cpp \
+	dvb/t2mi.cpp \
+	dvb/t2mica.cpp \
+	dvb/t2miunpack.cpp \
 	dvb/pmtparse.cpp \
 	dvb/encoder.cpp \
 	dvb/atsc.cpp \
@@ -93,6 +96,9 @@ dvbinclude_HEADERS = \
 	dvb/volume.h \
 	dvb/warmstart.h \
 	dvb/streamserver.h \
+	dvb/t2mi.h \
+	dvb/t2mica.h \
+	dvb/t2miunpack.h \
 	dvb/pmtparse.h \
 	dvb/encoder.h \
 	dvb/atsc.h \
