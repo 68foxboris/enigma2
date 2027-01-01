@@ -4519,9 +4519,9 @@ class InfoBarNotifications:
 				dlg = self.session.open(n[1], *n[2], **n[3])
 
 			# Remember that this notification is currently active.
-			d = (n[4], dlg)
-			current_notifications.append(d)
-			dlg.onClose.append(boundFunction(self.__notificationClosed, d))
+			notification = (n[4], dlg)
+			Notifications.current_notifications.append(notification)
+			dlg.onClose.append(boundFunction(Notifications.removeCurrentNotification, notification))
 
 	def closeNotificationInstantiateDialog(self):
 		if hasattr(self, "notificationDialog"):
@@ -4532,9 +4532,6 @@ class InfoBarNotifications:
 	def keypressNotification(self, key, flag):
 		if flag:
 			self.closeNotificationInstantiateDialog()
-
-	def __notificationClosed(self, d):
-		current_notifications.remove(d)
 
 
 class InfoBarServiceNotifications:
