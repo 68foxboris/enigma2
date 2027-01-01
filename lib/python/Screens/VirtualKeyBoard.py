@@ -32,7 +32,7 @@ class VirtualKeyBoardList(MenuList):
 			self.l.setFont(2, gFont(iconFont[0], iconFont[1]))
 
 
-# For more information about using VirtualKeyBoard see /doc/VIRTUALKEYBOARD.
+# For more information about using VirtualKeyBoard see /doc/VIRTUALKEYBOARD.md
 #
 class VirtualKeyBoard(Screen):
 	skin = """

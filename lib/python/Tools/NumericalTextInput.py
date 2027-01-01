@@ -3,7 +3,7 @@ from enigma import eTimer
 
 from Components.Language import language
 
-MAP_SEARCH_UPCASE = "SearchUpper"  # NOTE: Legacy interface for previous and deprecated versions of NumericalTextInput.
+MAP_SEARCH_UPCASE = "SearchUpper"  # NOTE: Legacy interface for previous and deprecated versions of NumericalTextInput.md
 MAP_SEARCH = "SearchLower"
 
 MODES = {
