@@ -55,5 +55,3 @@ tests/
 path/
 .claude
 __pycache__
-_test
-*.patch
