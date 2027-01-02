@@ -729,6 +729,9 @@ void eHdmiCEC::hdmiEvent(int what)
 							[[fallthrough]];
 						case 0x45: /* key released */
 						{
+							/* Power and Power On Function are handled in HdmiCec.py */
+							if (pressedkey == 0x40 || pressedkey == 0x6d)
+								break;
 							long code = translateKey(pressedkey);
 							if (keypressed) code |= 0x80000000;
 							for (std::list<eRCDevice*>::iterator i(listeners.begin()); i != listeners.end() && !eventsSuspended; ++i)
