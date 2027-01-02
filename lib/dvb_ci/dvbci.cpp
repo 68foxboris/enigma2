@@ -1,5 +1,6 @@
 #include <sstream>
 #include <fcntl.h>
+#include <string.h>
 #include <sys/ioctl.h>
 
 #include <ios>
@@ -7,6 +8,7 @@
 #include <sstream>
 #include <iomanip>
 #include <string>
+#include <utility>
 
 #include <lib/base/init.h>
 #include <lib/base/init_num.h>
@@ -204,7 +206,7 @@ eDVBCIInterfaces::eDVBCIInterfaces()
 
 eDVBCIInterfaces::~eDVBCIInterfaces()
 {
-	m_messagepump_thread.send(1); // stop thread
+	m_messagepump_thread.send(messageStopThread);
 	kill();						  // join
 }
 
@@ -226,7 +228,52 @@ void eDVBCIInterfaces::thread()
 // runs in the thread
 void eDVBCIInterfaces::gotMessageThread(const int &message)
 {
-	quit(0); // quit thread
+	if (message == messageStopThread)
+	{
+		quit(0);
+		return;
+	}
+
+	// The APDU handler has returned. Never reset a slot used by a service,
+	// including a recording, stream or timeshift.
+	singleLock s(m_slot_lock);
+	eDVBCISlot *slot = getSlot(message - messageCicamReset);
+	if (!slot || !slot->m_cicamResetPending || slot->use_count)
+		return;
+
+	slot->m_cicamResetPending = false;
+	if (slot->state != eDVBCISlot::stateInserted || slot->fd < 0 || !slot->getAppManager())
+		return;
+
+	// Avoid a reset loop if the CAM repeats the request on every startup.
+	slot->m_nextCicamReset = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+	if (slot->reset() == 0)
+	{
+		// Discard the old sessions even if the driver does not signal removal.
+		slot->removeService();
+		slot->data(eSocketNotifier::Priority);
+	}
+	else
+		executeRecheckPMTHandlersInMainloop();
+}
+
+void eDVBCIInterfaces::requestCicamReset(eDVBCISlot *slot)
+{
+	singleLock s(m_slot_lock);
+	if (slot->m_cicamResetPending)
+		return;
+	if (std::chrono::steady_clock::now() < slot->m_nextCicamReset)
+	{
+		eWarning("[CI%d AM] ignoring repeated CAM reset request", slot->getSlotID());
+		return;
+	}
+
+	eDebug("[CI%d AM] CAM requested reset (9F 80 23)", slot->getSlotID());
+	slot->m_cicamResetPending = true;
+	if (slot->use_count)
+		eDebug("[CI%d AM] deferring CAM reset until the slot is idle", slot->getSlotID());
+	else
+		m_messagepump_thread.send(messageCicamReset + slot->getSlotID());
 }
 
 // runs in the e2 mainloop
@@ -244,6 +291,8 @@ void eDVBCIInterfaces::gotMessageMain(const int &message)
 	}
 	else if (message == messageRetryReleasedRouting)
 		retryReleasedRouting();
+	else if (message >= messageRestoreCiPrograms)
+		restoreCiPrograms(message - messageRestoreCiPrograms);
 	else if (message >= messageRoutingChanged && message < messageRoutingChanged + 26)
 		m_routing_changed(message - messageRoutingChanged);
 	else
@@ -523,6 +572,8 @@ void eDVBCIInterfaces::recheckPMTHandlers() {
 				break;
 			}
 			eTrace("[CI] check Slot %d", ci_it->getSlotID());
+			if (ci_it->m_cicamResetPending && !ci_it->use_count)
+				continue;
 			bool useThis = false;
 			bool user_mapped = true;
 			eDVBCICAManagerSession* ca_manager = ci_it->getCAManager();
@@ -786,7 +837,7 @@ void eDVBCIInterfaces::removePMTHandler(eDVBServicePMTHandler *pmthandler)
 	if (it != m_pmt_handlers.end())
 	{
 		eDVBCISlot *slot = it->cislot;
-		eDVBCISlot *base_slot = slot;
+		eDVBCISlot *previousSlot = nullptr;
 		eDVBServicePMTHandler *pmthandler = it->pmthandler;
 		m_pmt_handlers.erase(it);
 
@@ -879,27 +930,22 @@ void eDVBCIInterfaces::removePMTHandler(eDVBServicePMTHandler *pmthandler)
 					setInputSource(slot->current_tuner, eDVBCISlot::getTunerLetter(slot->current_tuner));
 #endif
 
-				if (base_slot != slot)
-				{
-					eDVBCISlot *tmp = it->cislot;
-					while (tmp->linked_next != slot)
-						tmp = tmp->linked_next;
-					ASSERT(tmp);
-					if (slot->linked_next)
-						tmp->linked_next = slot->linked_next;
-					else
-						tmp->linked_next = 0;
-				}
-				else // removed old base slot.. update ptr
-					base_slot = slot->linked_next;
+				// The handler has already been erased. Keep the remaining
+				// shared slots linked without dereferencing its old iterator.
+				if (previousSlot)
+					previousSlot->linked_next = next;
 				slot->linked_next = 0;
 				slot->user_mapped = false;
+				if (slot->m_cicamResetPending)
+					m_messagepump_thread.send(messageCicamReset + slot->getSlotID());
 				if (m_needs_ci_release_refresh)
 				{
 					m_pending_ci_releases.insert(slot->getSlotID());
 					eDebug("[CI] slot %d released, waiting for tuner/demux handover", slot->getSlotID());
 				}
 			}
+			else
+				previousSlot = slot;
 			eDebug("[CI] (3) slot %d usecount is now %d", slot->getSlotID(), slot->use_count);
 			slot = next;
 		}
@@ -1029,6 +1075,41 @@ void eDVBCIInterfaces::gotPMT(eDVBServicePMTHandler *pmthandler)
 			}
 			tmp = tmp->linked_next;
 		}
+	}
+}
+
+void eDVBCIInterfaces::scheduleCiProgramRestore(int slotid)
+{
+	m_messagepump_main.send(messageRestoreCiPrograms + slotid);
+}
+
+void eDVBCIInterfaces::restoreCiPrograms(int slotid)
+{
+	// A CA PMT can arrive before Content Control. Recheck the live assignments
+	// in the mainloop and only deliver the missing local ADD PROGRAM.
+	singleLock s1(m_slot_lock);
+	singleLock s2(m_pmt_handler_lock);
+	eDVBCISlot *slot = getSlot(slotid);
+	if (!slot || !slot->cc_manager || slot->running_services.empty())
+		return;
+
+	for (const auto &handler : m_pmt_handlers)
+	{
+		eDVBCISlot *assigned = handler.cislot;
+		while (assigned && assigned != slot)
+			assigned = assigned->linked_next;
+		if (!assigned)
+			continue;
+
+		eServiceReferenceDVB ref;
+		handler.pmthandler->getServiceReference(ref);
+		auto service = slot->running_services.find(ref.getServiceID().get());
+		if (service == slot->running_services.end() || service->second.ccRegistered)
+			continue;
+
+		slot->setCaParameter(handler.pmthandler);
+		slot->cc_manager->addProgram(service->first, service->second.pids);
+		service->second.ccRegistered = true;
 	}
 }
 
@@ -1299,6 +1380,7 @@ PyObject *eDVBCIInterfaces::readCICaIds(int slotid)
 
 int eDVBCIInterfaces::setCIEnabled(int slotid, bool enabled)
 {
+	singleLock s(m_slot_lock);
 	eDVBCISlot *slot = getSlot(slotid);
 	if (slot)
 		return slot->setEnabled(enabled);
@@ -1510,6 +1592,8 @@ void eDVBCISlot::data(int what)
 	{
 		uint8_t data[4096];
 		int r;
+		/* some CI drivers memcpy into the buffer; a copy-on-write page oopses there */
+		memset(data, 0, sizeof(data));
 		r = ::read(fd, data, 4096);
 		if (r > 0)
 		{
@@ -1629,6 +1713,7 @@ void eDVBCISlot::closeDevice()
 void eDVBCISlot::setAppManager(eDVBCIApplicationManagerSession *session)
 {
 	singleLock s(eDVBCIInterfaces::m_slot_lock);
+	m_cicamResetPending = false;
 	application_manager = session;
 }
 
@@ -1647,7 +1732,16 @@ void eDVBCISlot::setCAManager(eDVBCICAManagerSession *session)
 void eDVBCISlot::setCCManager(eDVBCICcSession *session)
 {
 	singleLock s(eDVBCIInterfaces::m_slot_lock);
+	if (cc_manager == session)
+		return;
 	cc_manager = session;
+	if (session && !running_services.empty())
+	{
+		for (auto &service : running_services)
+			service.second.ccRegistered = false;
+		// The session constructor is still running under m_slot_lock.
+		eDVBCIInterfaces::getInstance()->scheduleCiProgramRestore(slotid);
+	}
 }
 
 int eDVBCISlot::getSlotID()
@@ -1752,6 +1846,7 @@ void eDVBCISlot::setCIPlusRoutingParameter(int tunernum, std::string ciplus_rout
 int eDVBCISlot::reset()
 {
 	eDebug("[CI%d] reset requested", slotid);
+	m_cicamResetPending = false;
 
 	if (state == stateInvalid)
 	{
@@ -1768,8 +1863,11 @@ int eDVBCISlot::reset()
 		sendqueue.pop();
 	}
 
-	ioctl(fd, 0);
-
+	if (ioctl(fd, 0) < 0)
+	{
+		eWarning("[CI%d] reset failed (%m)", slotid);
+		return -1;
+	}
 	return 0;
 }
 
@@ -1907,12 +2005,11 @@ int eDVBCISlot::sendCAPMT(eDVBServicePMTHandler *pmthandler, const std::vector<u
 		eServiceReferenceDVB ref;
 		pmthandler->getServiceReference(ref);
 		uint16_t program_number = ref.getServiceID().get();
-		std::map<uint16_t, uint8_t>::iterator it =
-			running_services.find(program_number);
+		auto it = running_services.find(program_number);
 		bool sendEmpty = caids.size() == 1 && caids[0] == 0xFFFF;
 
 		if (it != running_services.end() &&
-			(pmt_version == it->second) &&
+			(pmt_version == it->second.version) &&
 			!sendEmpty)
 		{
 			eDebug("[CI%d] dont send self capmt version twice", slotid);
@@ -1979,7 +2076,6 @@ int eDVBCISlot::sendCAPMT(eDVBServicePMTHandler *pmthandler, const std::vector<u
 
 			// dont need tag and lenfield
 			ca_manager->sendCAPMT(raw_data + hlen, wp - hlen);
-			running_services[program_number] = pmt_version;
 
 			std::vector<uint16_t> pids;
 			int prg_info_len = ((raw_data[hlen + 4] << 8) | raw_data[hlen + 5]) & 0xfff;
@@ -1991,13 +2087,17 @@ int eDVBCISlot::sendCAPMT(eDVBServicePMTHandler *pmthandler, const std::vector<u
 				es_info_len = ((raw_data[jj + 3] << 8) | raw_data[jj + 4]) & 0xfff;
 			}
 
-			if (cc_manager)
+			if (!sendEmpty)
 			{
-				if (!sendEmpty)
-					cc_manager->addProgram(program_number, pids);
-				else
-					cc_manager->removeProgram(program_number, pids);
+				RunningService &service = running_services[program_number];
+				service.version = pmt_version;
+				service.pids = std::move(pids);
+				service.ccRegistered = cc_manager != nullptr;
+				if (cc_manager)
+					cc_manager->addProgram(program_number, service.pids);
 			}
+			else if (cc_manager)
+				cc_manager->removeProgram(program_number, pids);
 		}
 	}
 	return 0;

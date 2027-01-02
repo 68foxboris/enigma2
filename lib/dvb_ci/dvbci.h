@@ -8,8 +8,11 @@
 #include <lib/base/thread.h>
 #include <lib/service/iservice.h>
 #include <lib/python/python.h>
+#include <chrono>
+#include <map>
 #include <set>
 #include <queue>
+#include <vector>
 
 class eDVBCISession;
 class eDVBCIApplicationManagerSession;
@@ -50,7 +53,15 @@ class eDVBCISlot : public iObject, public sigc::trackable
 	ePtr<eTimer> startup_timeout;
 	int state;
 	int m_ci_version;
-	std::map<uint16_t, uint8_t> running_services;
+	bool m_cicamResetPending = false;
+	std::chrono::steady_clock::time_point m_nextCicamReset{};
+	struct RunningService
+	{
+		uint8_t version;
+		std::vector<uint16_t> pids;
+		bool ccRegistered;
+	};
+	std::map<uint16_t, RunningService> running_services;
 	eDVBCIApplicationManagerSession *application_manager;
 	eDVBCICAManagerSession *ca_manager;
 	eDVBCICcSession *cc_manager;
@@ -218,9 +229,11 @@ private:
 	std::set<int> m_pending_ci_releases;
 	void refreshReleasedRouting();
 	static pthread_mutex_t m_pmt_handler_lock;
-	enum { messageRecheckPMTHandlers = 1, messageRefreshDemuxSources, messageRetryReleasedRouting, messageRoutingChanged = 1000 };
+	enum { messageStopThread = 1, messageCicamReset };
+	enum { messageRecheckPMTHandlers = 1, messageRefreshDemuxSources, messageRetryReleasedRouting, messageRoutingChanged = 1000, messageRestoreCiPrograms = 2000 };
 
 	int sendCAPMT(int slot);
+	void restoreCiPrograms(int slotid);
 
 	void thread();
 	void gotMessageThread(const int &message);
@@ -238,6 +251,8 @@ public:
 	void removePMTHandler(eDVBServicePMTHandler *pmthandler);
 	void recheckPMTHandlers();
 	void executeRecheckPMTHandlersInMainloop();
+	void requestCicamReset(eDVBCISlot *slot);
+	void scheduleCiProgramRestore(int slotid);
 	void gotPMT(eDVBServicePMTHandler *pmthandler);
 	bool isCiConnected(eDVBServicePMTHandler *pmthandler);
 	bool hasActiveCiRouting();

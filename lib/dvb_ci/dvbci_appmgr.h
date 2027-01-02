@@ -11,6 +11,7 @@ class eDVBCIApplicationManagerSession : public eDVBCISession
 	};
 
 	eDVBCISlot *slot;
+	bool supportsCicamReset;
 
 	std::string m_app_name;
 
@@ -19,7 +20,7 @@ class eDVBCIApplicationManagerSession : public eDVBCISession
 	int doAction();
 
 public:
-	eDVBCIApplicationManagerSession(eDVBCISlot *tslot);
+	eDVBCIApplicationManagerSession(eDVBCISlot *tslot, bool supportsCicamReset = false);
 	~eDVBCIApplicationManagerSession();
 	int enterMenu();
 	int startMMI();

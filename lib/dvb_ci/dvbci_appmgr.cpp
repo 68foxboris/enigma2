@@ -5,9 +5,9 @@
 #include <lib/dvb_ci/dvbci_ui.h>
 #include <lib/base/estring.h>
 
-eDVBCIApplicationManagerSession::eDVBCIApplicationManagerSession(eDVBCISlot *tslot)
+eDVBCIApplicationManagerSession::eDVBCIApplicationManagerSession(eDVBCISlot *tslot, bool supportsCicamReset)
+	: slot(tslot), supportsCicamReset(supportsCicamReset)
 {
-	slot = tslot;
 	slot->setAppManager(this);
 	m_app_name = "";
 }
@@ -62,6 +62,12 @@ int eDVBCIApplicationManagerSession::receivedAPDU(const unsigned char *tag, cons
 			/* emit */ eDVBCI_UI::getInstance()->m_messagepump.send(eDVBCIInterfaces::Message(eDVBCIInterfaces::Message::slotStateChanged, slot->getSlotID(), 2));
 			break;
 		}
+		case 0x23: // CI Plus 1.3.2, 11.1.2.1: request_cicam_reset
+			if (supportsCicamReset && len == 0)
+				eDVBCIInterfaces::getInstance()->requestCicamReset(slot);
+			else
+				eWarning("[CI%d AM] ignoring invalid reset request (length %d)", slot->getSlotID(), len);
+			break;
 		default:
 			eWarning("[CI%d AM] unknown APDU tag 9F 80 %02x", slot->getSlotID(), tag[2]);
 			break;

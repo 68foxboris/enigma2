@@ -160,11 +160,11 @@ void eDVBCISession::createSession(eDVBCISlot *slot, const unsigned char *resourc
 		eDebug("[CI%d SESS] APPLICATION MANAGER 2", slot->getSlotID());
 		break;
 	case 0x00020043:
-		session=new eDVBCIApplicationManagerSession(slot);
+		session = new eDVBCIApplicationManagerSession(slot, true);
 		eDebug("[CI%d SESS] APPLICATION MANAGER 3", slot->getSlotID());
 		break;
 	case 0x00020045:
-		session=new eDVBCIApplicationManagerSession(slot);
+		session = new eDVBCIApplicationManagerSession(slot, true);
 		eDebug("[CI%d SESS] APPLICATION MANAGER 5", slot->getSlotID());
 		break;
 	case 0x00030041:
@@ -328,9 +328,9 @@ void eDVBCISession::receiveData(eDVBCISlot *slot, const unsigned char *ptr, size
 		}
 
 		session=sessions[session_nb-1];
-		if (!session)
+		if (!session || session->slot != slot)
 		{
-			eWarning("[CI%d SESS] PROTOCOL: data on closed session %x", slot->getSlotID(), session_nb);
+			eWarning("[CI%d SESS] PROTOCOL: no session %x on this slot", slot->getSlotID(), session_nb);
 			return;
 		}
 
