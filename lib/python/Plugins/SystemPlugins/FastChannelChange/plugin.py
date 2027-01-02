@@ -1,29 +1,26 @@
-#!/usr/bin/python
-# -*- coding: utf-8 -*-
-from __future__ import print_function
-from Plugins.Plugin import PluginDescriptor
-from Screens.Setup import Setup
-from Screens.InfoBar import InfoBar
-from Screens.InfoBarGenerics import streamrelay
-from Components.config import config, ConfigSubsection, ConfigYesNo, ConfigSelection
+from glob import glob
+from os import W_OK, access
+
+from enigma import eFCCServiceManager, eServiceReference, eTimer, iPlayableService, iRecordableService
+
+from Components.config import ConfigSelection, ConfigSubsection, ConfigYesNo, config
 from Components.ServiceEventTracker import ServiceEventTracker
 from Components.SystemInfo import BoxInfo
-from enigma import iPlayableService, eTimer, eServiceReference, iRecordableService
-import os
-import glob
-from enigma import eFCCServiceManager
+from Plugins.Plugin import PluginDescriptor
+from Screens.InfoBar import InfoBar
+from Screens.InfoBarGenerics import streamrelay
+from Screens.Setup import Setup
 
-g_max_fcc = len(glob.glob('/dev/fcc?'))
-g_default_fcc = (g_max_fcc) > 5 and 5 or g_max_fcc
+max_fcc = len(glob('/dev/fcc?'))
+default_fcc = (max_fcc) > 5 and 5 or max_fcc
 
 config.plugins.fccsetup = ConfigSubsection()
 config.plugins.fccsetup.activate = ConfigYesNo(default=False)
-config.plugins.fccsetup.maxfcc = ConfigSelection(default=str(g_default_fcc), choices=list((str(n), str(n)) for n in range(2, g_max_fcc + 1)))
+config.plugins.fccsetup.maxfcc = ConfigSelection(default=default_fcc, choices=[(n, str(n)) for n in range(2, max_fcc + 1)])
 config.plugins.fccsetup.zapupdown = ConfigYesNo(default=True)
 config.plugins.fccsetup.history = ConfigYesNo(default=False)
 config.plugins.fccsetup.priority = ConfigSelection(default="zapupdown", choices={"zapupdown": _("Zap Up/Down"), "historynextback": _("History Prev/Next")})
 config.plugins.fccsetup.disableforrec = ConfigYesNo(default=True)
-config.plugins.fccsetup.extensions = ConfigYesNo(default=True)
 
 FccInstance = None
 
@@ -33,38 +30,26 @@ def FCCChanged():
 		FccInstance.FCCSetupChanged()
 
 
-def checkSupportFCC():
-	return bool(g_max_fcc)
-
-
 class FCCSupport:
 	def __init__(self, session):
 		self.session = session
-
 		self.fccmgr = eFCCServiceManager.getInstance()
-
 		self.fccList = []
-
+		self.eventList = []
 		self.createListTimer = eTimer()
 		self.createListTimer.callback.append(self.FCCCreateList)
-
 		self.getSrefTimer = eTimer()
 		self.getSrefTimer.callback.append(self.FCCGetCurSref)
-
-		self.eventList = []
 		self.fccEventTimer = eTimer()
 		self.fccEventTimer.callback.append(self.FCCApplyEvent)
-
 		self.fccForceStartTimer = eTimer()
 		self.fccForceStartTimer.callback.append(self.FCCForceStart)
-
 		self.fccResetTimer = eTimer()
 		self.fccResetTimer.callback.append(self.FCCResetTimerForREC)
-
 		self.activating = False
-
-		self.fccSetupActivate = checkSupportFCC() and config.plugins.fccsetup.activate.value
-		self.maxFCC = int(config.plugins.fccsetup.maxfcc.value)
+		self.hasfcc = max_fcc > 0
+		self.fccSetupActivate = self.hasfcc and config.plugins.fccsetup.activate.value
+		self.maxFCC = config.plugins.fccsetup.maxfcc.value
 		self.zapdownEnable = config.plugins.fccsetup.zapupdown.value
 		self.historyEnable = config.plugins.fccsetup.history.value
 		self.priority = config.plugins.fccsetup.priority.value
@@ -85,12 +70,13 @@ class FCCSupport:
 		self.onClose = []
 		self.changeEventTracker()
 		BoxInfo.setMutableItem("FCCactive", self.fccSetupActivate)
+
 #		from Screens.PictureInPicture import on_pip_start_stop
 #		on_pip_start_stop.append(self.FCCForceStopforPIP)
 
 	def setProcFCC(self, value):
 		procPath = "/proc/stb/frontend/fbc/fcc"
-		if os.access(procPath, os.W_OK):
+		if access(procPath, W_OK):
 			open(procPath, 'w').write(value and "enable" or "disable")
 		else:
 			print("[FCCSupport] write fail! : ", procPath)
@@ -142,14 +128,14 @@ class FCCSupport:
 	def FCCSetupChanged(self):
 		fcc_changed = False
 
-		newFccSetupActivate = checkSupportFCC() and config.plugins.fccsetup.activate.value
+		newFccSetupActivate = self.hasfcc and config.plugins.fccsetup.activate.value
 		if self.fccSetupActivate != newFccSetupActivate:
 			self.fccSetupActivate = newFccSetupActivate
 			self.setProcFCC(self.fccSetupActivate)
 			fcc_changed = True
 
-		if int(config.plugins.fccsetup.maxfcc.value) != self.maxFCC:
-			self.maxFCC = int(config.plugins.fccsetup.maxfcc.value)
+		if config.plugins.fccsetup.maxfcc.value != self.maxFCC:
+			self.maxFCC = config.plugins.fccsetup.maxfcc.value
 			fcc_changed = True
 
 		if self.zapdownEnable != config.plugins.fccsetup.zapupdown.value:
@@ -177,6 +163,7 @@ class FCCSupport:
 		if fcc_changed:
 			self.fccmgr.setFCCEnable(int(self.fccSetupActivate))
 			BoxInfo.setMutableItem("FCCactive", self.fccSetupActivate)
+
 			curPlaying = self.session.nav.getCurrentlyPlayingServiceReference()
 			if curPlaying:
 				self.session.nav.stopService()
@@ -184,7 +171,7 @@ class FCCSupport:
 
 	# get current recording state
 	def getRecordings(self):
-		self.recordings = bool(self.session.nav.getRecordings())
+		self.recordings = self.session.nav.getAnyRecordingsCount() > 0
 
 	def addRecordEventCallback(self, enable=True):
 		if enable:
@@ -243,10 +230,10 @@ class FCCSupport:
 		if sref.type != 1:
 			playable = False
 
-		elif sref.getPath(): # is PVR? or streaming?
+		elif sref.getPath():  # is PVR? or streaming?
 			playable = False
 
-		elif int(sref.getData(0)) in (2, 10): # is RADIO?
+		elif int(sref.getData(0)) in (2, 10):  # is RADIO?
 			playable = False
 
 		playable = playable and not streamrelay.checkService(sref)
@@ -261,7 +248,7 @@ class FCCSupport:
 		serviceRefList = []
 		for idx in range(len(serviceList)):
 			sref = serviceList[idx].toString()
-			if (sref.split(':')[1] == '0') and self.isPlayableFCC(sref): # remove marker
+			if (sref.split(':')[1] == '0') and self.isPlayableFCC(sref):  # remove marker
 				serviceRefList.append(sref)
 
 		if curServiceRef in serviceRefList:
@@ -269,13 +256,13 @@ class FCCSupport:
 			curServiceIndex = serviceRefList.index(curServiceRef)
 
 			for x in range(self.maxFCC - 1):
-				if x > (serviceRefListSize - 2): # if not ((x+1) <= (serviceRefListSize-1))
+				if x > (serviceRefListSize - 2):  # if not ((x+1) <= (serviceRefListSize-1))
 					break
 
 				idx = (x // 2) + 1
 				if x % 2:
-					idx *= -1 # idx : [ 1, -1, 2, -2, 3, -3, 4, -4 ....]
-				idx = (curServiceIndex + idx) % serviceRefListSize # calc wraparound
+					idx *= -1  # idx : [ 1, -1, 2, -2, 3, -3, 4, -4 ....]
+				idx = (curServiceIndex + idx) % serviceRefListSize  # calc wraparound
 				try:
 					fccZapUpDownList.append(serviceRefList[idx])
 				except Exception:
@@ -317,15 +304,10 @@ class FCCSupport:
 			if self.historyEnable:
 				historyList = self.getHistoryPrevNextList()
 
-			if self.priority == "zapupdown":
-				fccZapDownLen = len(fccZapUpDownList)
-				if fccZapDownLen:
-					size = fccZapDownLen > 2 and 2 or fccZapDownLen
-					self.fccList = fccZapUpDownList[:size]
-					fccZapUpDownList = fccZapUpDownList[size:]
-
+			if self.priority == "zapupdown" and fccZapUpDownList:
+				self.addFCCList(fccZapUpDownList[:2])
 				self.addFCCList(historyList)
-				self.addFCCList(fccZapUpDownList)
+				self.addFCCList(fccZapUpDownList[2:])
 			else:
 				self.addFCCList(historyList)
 				self.addFCCList(fccZapUpDownList)
@@ -338,8 +320,12 @@ class FCCSupport:
 			if len(self.fccList) >= fccListMaxLen:
 				break
 
-			if sref not in self.fccList:
+			if not self.findInFCCList(sref):
 				self.fccList.append(sref)
+
+	def findInFCCList(self, sref):  # The same service can be listed with different names, eServiceReference ignores the name.
+		ref = eServiceReference(sref)
+		return [x for x in self.fccList if eServiceReference(x) == ref]
 
 	def FCCReconfigureFccList(self):
 		stopFCCList = []
@@ -348,13 +334,13 @@ class FCCSupport:
 		for (sref, value) in currentFCCList.items():
 			state = value[0]
 
-			if state == 2: # fcc_state_failed
+			if state == 2:  # fcc_state_failed
 				stopFCCList.append(sref)
 
-			elif sref in self.fccList: # check conflict FCC channel (decoder/prepare)
-				self.fccList.remove(sref)
+			elif found := self.findInFCCList(sref):  # check conflict FCC channel (decoder/prepare)
+				self.fccList.remove(found[0])
 
-			elif state == 0: # fcc_state_preparing
+			elif state == 0:  # fcc_state_preparing
 				stopFCCList.append(sref)
 
 		for sref in stopFCCList:
@@ -397,11 +383,11 @@ class FCCSupport:
 			self.FCCTimeoutTimerStop()
 
 			if event in (iPlayableService.evTuneFailed, iPlayableService.evFccFailed):
-				self.fccmgr.stopFCCService() # stop FCC Services in failed state
+				self.fccmgr.stopFCCService()  # stop FCC Services in failed state
 
 			if not self.FCCCheckAndTimerStart() and len(self.fccList):
 				sref = self.fccList.pop(0)
-				if self.isPlayableFCC(sref): # remove PVR, streaming, radio channels
+				if self.isPlayableFCC(sref):  # remove PVR, streaming, radio channels
 					self.fccmgr.playFCCService(eServiceReference(sref))
 					self.FCCTimeoutTimerStart(sref)
 
@@ -410,7 +396,7 @@ class FCCSupport:
 		fccServiceList = self.fccmgr.getFCCServiceList()
 		for (sref, value) in fccServiceList.items():
 			state = value[0]
-			if state != 1: # 1  : fcc_state_decoding
+			if state != 1:  # 1  : fcc_state_decoding
 				self.fccmgr.stopFCCService(eServiceReference(sref))
 
 	def FCCDisableServices(self):
@@ -418,7 +404,6 @@ class FCCSupport:
 		self.getSrefTimer.stop()
 		self.activating = False
 		self.fccList = []
-
 		self.fccEventTimer.stop()
 		self.fccmgr.stopFCCService()
 		self.eventList = []
@@ -427,7 +412,7 @@ class FCCSupport:
 		for (sref, value) in self.fccmgr.getFCCServiceList().items():
 			state = value[0]
 			locked = value[1]
-			if state != 1 and locked == 0: # no fcc decoding and no locked
+			if state != 1 and locked == 0:  # no fcc decoding and no locked
 				return sref
 		return None
 
@@ -455,51 +440,53 @@ class FCCSupport:
 
 class FCCSetup(Setup):
 	def __init__(self, session):
-		Setup.__init__(self, session, None)
-		self.title = _("Fast Channel Change Setup")
+		Setup.__init__(self, session, "fcc", plugin="SystemPlugins/FastChannelChange")
 
-	def createSetup(self):
-		self.list = []
-		self.list.append((_("FCC enabled"), config.plugins.fccsetup.activate))
-		if config.plugins.fccsetup.activate.value:
-			self.list.append((_("Max channels"), config.plugins.fccsetup.maxfcc))
-			self.list.append((_("Zap Up/Down"), config.plugins.fccsetup.zapupdown))
-			self.list.append((_("History Prev/Next"), config.plugins.fccsetup.history))
-			if config.plugins.fccsetup.zapupdown.value and config.plugins.fccsetup.history.value:
-				self.list.append((_("priority"), config.plugins.fccsetup.priority))
-			self.list.append((_("Disable FCC during recordings"), config.plugins.fccsetup.disableforrec))
-		self.list.append((_("Show in extensions menu"), config.plugins.fccsetup.extensions))
-		self["config"].list = self.list
-
-	def entryChanged(self):
-		currentItem = self.getCurrentItem()
-		if currentItem in (config.plugins.fccsetup.zapupdown, config.plugins.fccsetup.history, config.plugins.fccsetup.activate):
+	def changedEntry(self):
+		if self.getCurrentItem() in (config.plugins.fccsetup.zapupdown, config.plugins.fccsetup.history):
 			if not (config.plugins.fccsetup.zapupdown.value or config.plugins.fccsetup.history.value):
-				if currentItem == config.plugins.fccsetup.history:
+				if self.getCurrentItem() == config.plugins.fccsetup.history:
 					config.plugins.fccsetup.zapupdown.value = True
 				else:
 					config.plugins.fccsetup.history.value = True
-			elif config.plugins.fccsetup.zapupdown.value and config.plugins.fccsetup.history.value:
-				if int(config.plugins.fccsetup.maxfcc.value) < 5:
-					if g_max_fcc < 5:
-						config.plugins.fccsetup.maxfcc.value = str(g_max_fcc)
-					else:
-						config.plugins.fccsetup.maxfcc.value = str(5)
-			self.createSetup()
+			elif (config.plugins.fccsetup.zapupdown.value and config.plugins.fccsetup.history.value):
+				if config.plugins.fccsetup.maxfcc.value < 5:
+					config.plugins.fccsetup.maxfcc.value = max_fcc if max_fcc < 5 else 5
+		Setup.changedEntry(self)
 
 	def keySave(self):
-		FCCChanged()
 		Setup.keySave(self)
+		FCCChanged()
 
 
-def addExtentions(session, **kwargs):
-	session.open(FCCSetup)
+def ToggleUpdate():
+	if config.plugins.fccsetup.activate.value:
+		config.plugins.fccsetup.activate.value = False
+	else:
+		config.plugins.fccsetup.activate.value = True
+	config.plugins.fccsetup.activate.save()
+	FCCChanged()
 
 
 def FCCSupportInit(reason, **kwargs):
 	if "session" in kwargs:
 		global FccInstance
 		FccInstance = FCCSupport(kwargs["session"])
+
+
+def showFCCExtentionMenu():
+	currentScreenName = None
+	if FccInstance:
+		currentScreenName = FccInstance.session.current_dialog.__class__.__name__
+	return (currentScreenName == "InfoBar")
+
+
+def getExtensionName():
+	return _("Disable Fast Channel Change") if config.plugins.fccsetup.activate.value else _("Enable Fast Channel Change")
+
+
+def addExtentions(infobarExtensions):
+	infobarExtensions.addExtension((getExtensionName, ToggleUpdate, showFCCExtentionMenu), None)
 
 
 def FCCStart(session, **kwargs):
@@ -516,24 +503,22 @@ def main(menuid, **kwargs):
 def Plugins(**kwargs):
 	list = []
 
-	if g_max_fcc:
+	if max_fcc > 0:
 		list.append(
 			PluginDescriptor(name="FCCSupport",
 			description="Fast Channel Change support",
 			where=[PluginDescriptor.WHERE_SESSIONSTART],
 			fnc=FCCSupportInit))
 
-		if config.plugins.fccsetup.extensions.value:
-			list.append(
-				PluginDescriptor(name="Fast Channel Change",
-				description="Fast Channel Change Setup",
-				where=[PluginDescriptor.WHERE_EXTENSIONSMENU],
-				fnc=addExtentions,
-				needsRestart=True))
+		list.append(
+			PluginDescriptor(name="FCCExtensionMenu",
+			description="Fast Channel Change menu",
+			where=[PluginDescriptor.WHERE_EXTENSIONSINGLE],
+			fnc=addExtentions))
 
 		list.append(
-			PluginDescriptor(name=_("FCCSetup"),
-			description=_("Fast Channel Change setup"),
+			PluginDescriptor(name="FCCSetup",
+			description=_("Fast Channel Change Setup"),
 			where=[PluginDescriptor.WHERE_MENU],
 			needsRestart=False,
 			fnc=main))

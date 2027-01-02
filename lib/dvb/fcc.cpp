@@ -69,7 +69,12 @@ RESULT eFCCServiceManager::playFCCService(const eServiceReference &ref, ePtr<iPl
 	std::map< ePtr<iPlayableService>, FCCServiceElem >::iterator it = m_FCCServices.begin();
 	for (;it != m_FCCServices.end();++it)
 	{
-		ASSERT (ref != it->second.m_service_reference);
+		if (ref == it->second.m_service_reference)
+		{
+			eDebug("[eFCCServiceManager] FCC service already in use, sref : %s", ref.toString().c_str());
+			service = nullptr;
+			return -1;
+		}
 	}
 
 	ASSERT(m_core->m_servicehandler);
