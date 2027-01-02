@@ -1139,6 +1139,7 @@ eServiceMP3::eServiceMP3(eServiceReference ref)
 	m_vtt_live = false;
 	m_errorInfo.missing_codec = "";
 	m_decoder = NULL;
+	m_pip = false;
 	m_subs_to_pull_handler_id = m_notify_source_handler_id = m_notify_element_added_handler_id = 0;
 	m_cc_probe_pad = nullptr;
 	m_cc_probe_id = 0;
@@ -1467,16 +1468,8 @@ eServiceMP3::eServiceMP3(eServiceReference ref)
 	else
 		m_gst_playbin = gst_element_factory_make("playbin", "playbin");
 	if (m_gst_playbin) {
-		if (dvb_audiosink) {
-			if (m_sourceinfo.is_audio) {
-				g_object_set(dvb_audiosink, "e2-sync", TRUE, NULL);
-				g_object_set(dvb_audiosink, "e2-async", TRUE, NULL);
-			} else {
-				g_object_set(dvb_audiosink, "e2-sync", FALSE, NULL);
-				g_object_set(dvb_audiosink, "e2-async", FALSE, NULL);
-			}
+		if (dvb_audiosink)
 			g_object_set(m_gst_playbin, "audio-sink", dvb_audiosink, NULL);
-		}
 		if (dvb_videosink && !m_sourceinfo.is_audio) {
 			g_object_set(dvb_videosink, "e2-sync", FALSE, NULL);
 			g_object_set(dvb_videosink, "e2-async", FALSE, NULL);
@@ -1599,7 +1592,8 @@ eServiceMP3::~eServiceMP3() {
 	// disconnect subtitle callback
 
 	if (dvb_subsink) {
-		g_signal_handler_disconnect(dvb_subsink, m_subs_to_pull_handler_id);
+		if (m_subs_to_pull_handler_id)
+			g_signal_handler_disconnect(dvb_subsink, m_subs_to_pull_handler_id);
 		if (m_subtitle_widget) {
 			int oldsubs = m_currentSubtitleStream; // remember the last subtitle stream
 			disableSubtitles();
@@ -1752,6 +1746,54 @@ RESULT eServiceMP3::connectEvent(const sigc::slot<void(iPlayableService*, int)>&
 }
 
 /**
+ * @brief Plays the service as Picture in Picture, video only on the second decoder.
+ *
+ * It must be called before start(). If it fails, the service must not be started.
+ *
+ * @param[in] target The decoder index, only 1 is supported.
+ * @param[in] noaudio Must be true, PiP has no audio.
+ * @return RESULT Returns 0 on success, or -1 if the service cannot play as PiP.
+ */
+RESULT eServiceMP3::setTarget(int target, bool noaudio) {
+	if (target != 1 || !noaudio || m_pip || m_state != stIdle || !m_gst_playbin || m_is_dash_pipeline)
+		return -1;
+
+	/* Release the shared sinks first, also if PiP is refused below. The main picture
+	 * may use them, and playbin stops its sinks when it is destroyed. */
+	m_pip = true;
+	removeCCProbe();
+	m_cc_available = false;
+	if (m_subs_to_pull_handler_id) {
+		g_signal_handler_disconnect(dvb_subsink, m_subs_to_pull_handler_id);
+		m_subs_to_pull_handler_id = 0;
+	}
+	guint flags = 0;
+	g_object_get(m_gst_playbin, "flags", &flags, NULL);
+	flags &= ~(GST_PLAY_FLAG_AUDIO | GST_PLAY_FLAG_TEXT);
+	GstElement* audiosink = gst_element_factory_make("fakesink", "pip_fakesink");
+	GstElement* videosink = gst_element_factory_make("dvbvideosink", "pip_videosink");
+	if (audiosink)
+		g_object_set(audiosink, "sync", FALSE, "async", FALSE, NULL);
+	g_object_set(m_gst_playbin, "flags", flags, "suburi", NULL, "text-sink", NULL,
+		"audio-sink", audiosink, "video-sink", videosink, NULL);
+
+#ifdef DREAMNEXTGEN
+	/* the video sink always uses the main video layer */
+	return -1;
+#else
+	if (!audiosink || !videosink || m_sourceinfo.is_audio || m_ref.getData(0) == 2)
+		return -1;
+	if (::access("/dev/dvb/adapter0/video1", F_OK) < 0
+		|| !g_object_class_find_property(G_OBJECT_GET_CLASS(videosink), "decoder")) {
+		eDebug("[eServiceMP3] no second video decoder for PiP");
+		return -1;
+	}
+	g_object_set(videosink, "decoder", (guint)target, "e2-sync", FALSE, "e2-async", FALSE, NULL);
+	return 0;
+#endif
+}
+
+/**
  * @brief Starts the MP3 service.
  *
  * This function initializes the GStreamer playbin element, sets its state to
@@ -1775,6 +1817,11 @@ RESULT eServiceMP3::start() {
 	m_base_mpegts = -1;  // Reset MPEGTS base for WebVTT at new start
 	m_prerolled = false;
 	if (m_gst_playbin) {
+		/* Not in the constructor, the sink applies it at once and the main picture may use it while PiP is created. */
+		if (dvb_audiosink && !m_pip && !m_is_dash_pipeline) {
+			const gboolean sync = m_sourceinfo.is_audio ? TRUE : FALSE;
+			g_object_set(dvb_audiosink, "e2-sync", sync, "e2-async", sync, NULL);
+		}
 		eDebug("[eServiceMP3] *** starting pipeline ****");
 		GstStateChangeReturn ret;
 		ret = gst_element_set_state(m_gst_playbin, GST_STATE_READY);
@@ -1842,7 +1889,7 @@ RESULT eServiceMP3::stop() {
 	GstStateChangeReturn ret;
 	GstState state, pending;
 	/* make sure that last state change was successfull */
-	ret = gst_element_get_state(m_gst_playbin, &state, &pending, 5 * GST_SECOND);
+	ret = gst_element_get_state(m_gst_playbin, &state, &pending, m_pip ? 0 : 5 * GST_SECOND);
 	eDebug("[eServiceMP3] stop state:%s pending:%s ret:%s", gst_element_state_get_name(state),
 		   gst_element_state_get_name(pending), gst_element_state_change_return_get_name(ret));
 	ret = gst_element_set_state(m_gst_playbin, GST_STATE_NULL);
@@ -2552,7 +2599,7 @@ RESULT eServiceMP3::getPlayPosition(pts_t& pts) {
 	// if not this procedure needs to be altered.
 	// if ((dvb_audiosink || dvb_videosink) && !m_paused && !m_seeking_or_paused && !m_sourceinfo.is_hls)
 	bool got_decoder_time = false;
-	if ((dvb_audiosink || dvb_videosink) && !m_paused && !m_seeking_or_paused) {
+	if (!m_pip && (dvb_audiosink || dvb_videosink) && !m_paused && !m_seeking_or_paused) {
 		// eDebug("[eServiceMP3] getPlayPosition Check dvb_audiosink or dvb_videosink");
 		if (m_sourceinfo.is_audio && dvb_audiosink) {
 			g_signal_emit_by_name(dvb_audiosink, "get-decoder-time", &pos);
@@ -2840,7 +2887,7 @@ int eServiceMP3::getInfo(int w) {
 		case sBuffer:
 			return m_bufferInfo.bufferPercent;
 		case sVideoType: {
-			if (!dvb_videosink)
+			if (!dvb_videosink || m_pip)
 				return -1;
 			guint64 v = -1;
 			g_signal_emit_by_name(dvb_videosink, "get-video-codec", &v);
@@ -3316,6 +3363,8 @@ void eServiceMP3::clearBuffers(bool force) {
  * @return int Returns 0 on success, or -1 if the selection fails.
  */
 int eServiceMP3::selectAudioStream(int i, bool skipAudioFix, bool remember) {
+	if (m_pip) // PiP has no audio
+		return -1;
 	if (m_is_dash_pipeline) {
 		/* Single-track DASH pipeline; any non-zero index = unsupported. */
 		m_currentAudioStream = 0;
@@ -3630,7 +3679,7 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 						m_event(this, evHBBTVInfo);
 					if (!m_is_live)
 						gst_element_set_state(m_gst_playbin, GST_STATE_PAUSED);
-					ret = gst_element_get_state(m_gst_playbin, &state, &pending, 5LL * GST_SECOND);
+					ret = gst_element_get_state(m_gst_playbin, &state, &pending, m_pip ? 0 : 5LL * GST_SECOND);
 					eDebug("[eServiceMP3] PLAYBIN WITH BLOCK READY TO PAUSED state:%s pending:%s ret:%s",
 						   gst_element_state_get_name(state), gst_element_state_get_name(pending),
 						   gst_element_state_change_return_get_name(ret));
@@ -3644,7 +3693,7 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 				} break;
 				case GST_STATE_CHANGE_READY_TO_PAUSED: {
 					m_state = stRunning;
-					if (dvb_subsink) {
+					if (!m_pip && dvb_subsink) {
 						/*
 						 * FIX: Seems that subtitle sink have a delay of receiving subtitles buffer.
 						 * So we move ahead the PTS of the subtitle sink by 2 seconds.
@@ -3682,15 +3731,17 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 					setPCMDelay(pcm_delay);
 					if (!m_sourceinfo.is_streaming && !m_cuesheet_loaded) /* cuesheet CVR */
 						loadCuesheet();
-					/* avoid position taking on audiosink when audiosink is not running */
-					ret = gst_element_get_state(dvb_audiosink, &state, &pending, 3 * GST_SECOND);
-					if (state == GST_STATE_NULL)
-						m_audiosink_not_running = true;
+					/* avoid position taking on audiosink when audiosink is not running, PiP does not use it */
+					if (!m_pip && dvb_audiosink) {
+						gst_element_get_state(dvb_audiosink, &state, &pending, 3 * GST_SECOND);
+						if (state == GST_STATE_NULL)
+							m_audiosink_not_running = true;
+					}
 					if (!m_is_live)
 						gst_element_set_state(m_gst_playbin, GST_STATE_PLAYING);
 					/* tempo debug */
-					/* wait on async state change complete for max 5 seconds */
-					ret = gst_element_get_state(m_gst_playbin, &state, &pending, 3 * GST_SECOND);
+					/* wait on async state change complete for max 3 seconds, PiP must not block the GUI */
+					ret = gst_element_get_state(m_gst_playbin, &state, &pending, m_pip ? 0 : 3 * GST_SECOND);
 					eDebug("[eServiceMP3] PLAYBIN WITH BLOCK PLAYSTART state:%s pending:%s ret:%s",
 						   gst_element_state_get_name(state), gst_element_state_get_name(pending),
 						   gst_element_state_change_return_get_name(ret));
@@ -3701,7 +3752,7 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 					m_event((iPlayableService*)this, evGstreamerPlayStarted);
 					updateEpgCacheNowNext();
 
-					if (!dvb_videosink || m_ref.getData(0) == 2) // show radio pic
+					if (!m_pip && (!dvb_videosink || m_ref.getData(0) == 2)) // show radio pic
 					{
 						bool showRadioBackground = eSimpleConfig::getBool("config.misc.showradiopic", true);
 						std::string radio_pic = eConfigManager::getConfigValue(
@@ -3800,7 +3851,7 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 			if (!strncmp(warn->message, "Internal data flow problem", 26) &&
 				!strncmp(sourceName, "subtitle_sink", 13)) {
 				eWarning("[eServiceMP3] Gstreamer warning : %s (%i) from %s", warn->message, warn->code, sourceName);
-				if (dvb_subsink) {
+				if (!m_pip && dvb_subsink) {
 					if (!gst_element_seek(dvb_subsink, m_currentTrickRatio, GST_FORMAT_TIME,
 										  (GstSeekFlags)(GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_ACCURATE),
 										  GST_SEEK_TYPE_SET, (gint64)(m_last_seek_pos * 11111LL), GST_SEEK_TYPE_NONE,
@@ -3842,7 +3893,7 @@ void eServiceMP3::gstBusCall(GstMessage* msg) {
 				m_stream_tags = result;
 			}
 
-			if (!m_coverart) {
+			if (!m_coverart && !m_pip) { // the file belongs to the main service
 				const GValue* gv_image = gst_tag_list_get_value_index(tags, GST_TAG_IMAGE, 0);
 				if (gv_image) {
 					GstBuffer* buf_image;
@@ -5704,7 +5755,7 @@ int eServiceMP3::getPCMDelay() {
  */
 void eServiceMP3::setAC3Delay(int delay) {
 	ac3_delay = delay;
-	if (!m_gst_playbin || m_state != stRunning)
+	if (!m_gst_playbin || m_state != stRunning || m_pip)
 		return;
 	else {
 		int config_delay_int = delay;
@@ -5738,7 +5789,7 @@ void eServiceMP3::setAC3Delay(int delay) {
  */
 void eServiceMP3::setPCMDelay(int delay) {
 	pcm_delay = delay;
-	if (!m_gst_playbin || m_state != stRunning)
+	if (!m_gst_playbin || m_state != stRunning || m_pip)
 		return;
 	else {
 		int config_delay_int = delay;
@@ -5831,7 +5882,7 @@ void eServiceMP3::saveCuesheet() {
 
 	bool nativeCuesheetSupport = eSimpleConfig::getBool("config.usage.nativeCuesheetSupport", false);
 
-	if(nativeCuesheetSupport)
+	if (nativeCuesheetSupport && (m_cutlist_enabled & 2) == 0)
 	{
 
 		/* Update CUT_TYPE_LAST (type 3) with the last known play position,
@@ -5839,7 +5890,7 @@ void eServiceMP3::saveCuesheet() {
 		* m_last_seek_pos holds the cached position from getPlayPosition().
 		* m_cutlist_enabled bit 2 is the "don't remember" flag, set by
 		* MovieSelection via setCutListEnable(2) for background playback.
-		* Don't save if position is < 10 seconds or within 10 seconds of end. */
+		* Don't save a resume position below 10 seconds. */
 
 		/* Save old CUT_TYPE_LAST as CUT_TYPE_SAVEDLAST before replacing it */
 		pts_t old_last = 0;
