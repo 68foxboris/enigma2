@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from os import listdir
 from os.path import exists, getsize, isdir, join
 from re import sub
@@ -11,7 +10,7 @@ from Components.Harddisk import harddiskmanager
 from Components.SystemInfo import BoxInfo
 from Components.Renderer.Renderer import Renderer
 from Tools.Alternatives import GetWithAlternative
-from Tools.Directories import SCOPE_SKINS, SCOPE_GUISKIN, resolveFilename, sanitizeFilename
+from Tools.Directories import SCOPE_GUISKIN, SCOPE_SKINS, resolveFilename, sanitizeFilename
 
 searchPaths = []
 lastLcdPiconPath = None
@@ -78,30 +77,30 @@ def onMountpointRemoved(mountpoint):
 
 
 def onPartitionChange(why, part):
-	if why == "add":
-		onMountpointAdded(part.mountpoint)
-	elif why == "remove":
-		onMountpointRemoved(part.mountpoint)
+	match why:
+		case "add":
+			onMountpointAdded(part.mountpoint)
+		case "remove":
+			onMountpointRemoved(part.mountpoint)
 
 
 def findLcdPicon(serviceName):
 	global lastLcdPiconPath
-	if lastLcdPiconPath is not None:
-		pngname = join(lastLcdPiconPath, f"{serviceName}.png")
+	try:
+		multiPath = config.picon.mode.value
+	except AttributeError:
+		multiPath = 0  # Use single-path mode when the Picon configuration is incomplete.
+	if multiPath:
+		if lastLcdPiconPath is None:
+			lastLcdPiconPath = getPiconPath()
+		pngname = join(lastLcdPiconPath, f"{serviceName}.png") if lastLcdPiconPath else ""
 		return pngname if exists(pngname) else ""
-	else:
-		path = getPiconPath()
-		if path:
-			lastLcdPiconPath = path
-			pngname = join(lastLcdPiconPath, f"{serviceName}.png")
-			return pngname if exists(pngname) else ""
-		for path in searchPaths:
-			if isdir(path) and not path.startswith("/media/net"):
-				pngname = join(path, f"{serviceName}.png")
-				if exists(pngname):
-					lastLcdPiconPath = path
-					return pngname
-		return ""
+	for path in searchPaths:
+		if not path.startswith("/media/net"):
+			pngname = join(path, f"{serviceName}.png")
+			if exists(pngname):
+				return pngname
+	return ""
 
 
 def getLcdPiconName(serviceName):
@@ -147,6 +146,41 @@ class LcdPicon(Renderer):
 		if getsize(pngname):
 			self.defaultpngname = pngname
 
+	def applySkin(self, desktop, parent):
+		attribs = self.skinAttributes[:]
+		for (attrib, value) in self.skinAttributes:
+			match attrib:
+				case "path":
+					self.addPath(value)
+					attribs.remove((attrib, value))
+				case "size":
+					self.piconsize = value
+		self.skinAttributes = attribs
+		return Renderer.applySkin(self, desktop, parent)
+
+	def postWidgetCreate(self, instance):
+		self.changed((self.CHANGED_DEFAULT,))
+
+	def changed(self, what):
+		if self.instance:
+			pngname = ""
+			match what[0]:
+				case 1 | 3 if self.source.text:
+					pngname = getLcdPiconName(self.source.text)
+					if not exists(pngname):  # No picon for service found
+						pngname = self.defaultpngname
+					if self.pngname != pngname:
+						if pngname:  # We need to used ePicLoad to support 32Bit Picons for all Display types
+							# Note: 1 + 100 is for 16 Bit LCD to force RGB
+							self.PicLoad.setPara((self.piconsize[0], self.piconsize[1], 1, 1, 1, 101, "#FF000000"))
+							self.PicLoad.startDecode(pngname)
+						else:
+							self.instance.hide()
+						self.pngname = pngname
+				case 2:
+					self.pngname = ""
+					self.instance.hide()
+
 	def addPath(self, value):
 		if exists(value):
 			global searchPaths
@@ -154,44 +188,11 @@ class LcdPicon(Renderer):
 			if value not in searchPaths:
 				searchPaths.append(value)
 
-	def applySkin(self, desktop, parent):
-		attribs = self.skinAttributes[:]
-		for (attrib, value) in self.skinAttributes:
-			if attrib == "path":
-				self.addPath(value)
-				attribs.remove((attrib, value))
-			elif attrib == "size":
-				self.piconsize = value
-		self.skinAttributes = attribs
-		return Renderer.applySkin(self, desktop, parent)
-
-	def postWidgetCreate(self, instance):
-		self.changed((self.CHANGED_DEFAULT,))
-
 	def updatePicon(self, picInfo=None):
 		ptr = self.PicLoad.getData()
 		if ptr is not None:
 			self.instance.setPixmap(ptr.__deref__())
 			self.instance.show()
-
-	def changed(self, what):
-		if self.instance:
-			pngname = ""
-			if (what[0] == 1 or what[0] == 3) and self.source.text:
-				pngname = getLcdPiconName(self.source.text)
-				if not exists(pngname):  # No picon for service found
-					pngname = self.defaultpngname
-				if self.pngname != pngname:
-					if pngname:  # We need to used ePicLoad to support 32Bit Picons for all Display types
-						# Note: 1 + 100 is for 16 Bit LCD to force RGB
-						self.PicLoad.setPara((self.piconsize[0], self.piconsize[1], 1, 1, 1, 101, "#FF000000"))
-						self.PicLoad.startDecode(pngname)
-					else:
-						self.instance.hide()
-					self.pngname = pngname
-			elif what[0] == 2:
-				self.pngname = ""
-				self.instance.hide()
 
 
 harddiskmanager.on_partition_list_change.append(onPartitionChange)
