@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
 # PYTHON IMPORTS
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 from json import loads
 from os.path import exists
 from pathlib import Path
+from re import IGNORECASE, compile, sub
 from socket import gaierror, getaddrinfo, gethostname
 from ssl import _create_unverified_context as SkipCertificateVerification, create_default_context
 from time import time
@@ -13,7 +13,7 @@ from urllib.request import HTTPDigestAuthHandler, HTTPHandler, HTTPPasswordMgrWi
 from xml.etree.ElementTree import ParseError, XML
 from twisted.internet.reactor import callFromThread, callInThread
 
-from enigma import eTimer
+from enigma import eLabel, eSize, eTimer
 
 from skin import parameters
 from Components.About import GetIPsFromNetworkInterfaces
@@ -27,12 +27,18 @@ from Components.Pixmap import Pixmap
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Screens.Setup import Setup
+from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools.BoundFunction import boundFunction
+from Tools.Hex2strColor import Hex2strColor
 from Tools.ServiceAction import ServiceAction
 from Tools.Directories import resolveFilename, SCOPE_CURRENT_SKIN
 
 # GLOBALS
 MODULE_NAME = __name__.split(".")[-1]
+LOG_OK = compile(r": (found|cache)|cardok", IGNORECASE)
+LOG_ERROR = compile(r"timeout|not found|rejected|error|fail|invalid|needinit", IGNORECASE)
+LOG_WARNING = compile(r"restart|disabled|warning|expired", IGNORECASE)
+CLIENT_ORDER = {"s": 0, "h": 1, "p": 2, "r": 3, "c": 4, "a": 5}  # Every other type follows.
 
 
 def isLoopback(host):
@@ -255,17 +261,41 @@ class OSCamGlobals():
 		if webifok:
 			try:
 				xml = XML(result).find("log")
-				ret, result = True, xml.text.strip() if xml is not None else "<no log found>"
+				ret, result = True, xml.text.strip() if xml is not None and xml.text else "<no log found>"
 			except ParseError:
 				pass
 		return ret, result
 
+	def hideLogNames(self, line):  # The same data that the client list hides: the IP addresses and the reader that answered.
+		if config.misc.softcam_hideServerName.value:
+			line = sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", lambda match: "\u2022" * len(match.group()), line)
+			line = sub(r"(\) by )(\S+)", lambda match: match.group(1) + "\u2022" * len(match.group(2)), line)
+		return line
+
+	def colorizeLog(self, lines, widget):  # The colors follow the text color of the skin, so they are readable on light and on dark backgrounds.
+		textColor = widget.getForegroundColor() & 0xFFFFFF
+		luminance = ((textColor >> 16) * 299 + (textColor >> 8 & 0xFF) * 587 + (textColor & 0xFF) * 114) // 1000
+		defaultColors = (0x00006400, 0x00A00000, 0x00804000) if luminance < 128 else (0x0060E060, 0x00FF8080, 0x00FFD060)
+		okColor, errorColor, warningColor = parameters.get("OSCamInfoLogColors", defaultColors)
+		result = []
+		for line in lines:
+			if LOG_OK.search(line):
+				color = okColor
+			elif LOG_ERROR.search(line):
+				color = errorColor
+			elif LOG_WARNING.search(line):
+				color = warningColor
+			else:
+				color = textColor
+			result.append(f"{Hex2strColor(color)}{self.hideLogNames(line)}")
+		return "\n".join(result)
+
 
 class OSCamInfo(Screen, OSCamGlobals):
 	skin = """
-		<screen name="OSCamInfo" position="center,center" size="1950,1080" backgroundColor="#10101010" title="OScam Information" flags="wfNoBorder" resolution="1920,1080">
-			<widget name="logo" position="15,15" size="80,80" zPosition="5" alphatest="blend"/>
-			<widget source="Title" render="Label" position="15,15" size="1905,60" font="Regular;40" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#10101010" />
+		<screen name="OSCamInfo" position="center,center" size="1950,1080" backgroundColor="#10101010" title="OSCam Information" flags="wfNoBorder" resolution="1920,1080">
+			<widget name="logo" position="15,15" size="80,80" scale="1" alphatest="blend" />
+			<widget source="Title" render="Label" position="15,15" size="1905,60" font="Regular;40" halign="center" valign="center" foregroundColor="white" backgroundColor="#10101010" />
 			<widget source="global.CurrentTime" render="Label" position="1710,15" size="210,90" font="Regular;75" noWrap="1" halign="center" valign="bottom" foregroundColor="#00FFFFFF" backgroundColor="#1A0F0F0F" transparent="1">
 				<convert type="ClockToText">Default</convert>
 			</widget>
@@ -308,31 +338,31 @@ class OSCamInfo(Screen, OSCamGlobals):
 					}
 				</convert>
 			</widget>
-			<widget name="logtext" position="15,812" size="1890,150" font="Regular;24" halign="left" valign="top" padding="10,0,10,0" foregroundColor="#00000000" backgroundColor="#10ECEAF6" noWrap="0" scrollbarMode="showNever" />
+			<widget name="logtext" position="15,812" size="1890,150" font="Regular;24" halign="left" valign="top" padding="10,0,10,0" foregroundColor="black" backgroundColor="#10ECEAF6" noWrap="0" scrollbarMode="showNever" />
 			<eLabel text="System Ram" position="15,964" size="171,42" font="Regular;27" halign="center" valign="center" foregroundColor="#FFFF30" backgroundColor="#105a5a5a" />
-			<widget source="total" render="Label" position="188,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="used" render="Label" position="418,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="free" render="Label" position="648,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="buffer" render="Label" position="878,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
+			<widget source="total" render="Label" position="188,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="used" render="Label" position="418,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="free" render="Label" position="648,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="buffer" render="Label" position="878,964" size="228,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
 			<widget source="camname" render="Label" position="1108,964" size="125,42" font="Regular;27" valign="center" halign="center" foregroundColor="#FFFF30" backgroundColor="#105a5a5a" />
-			<widget source="virtuell" render="Label" position="1235,964" size="338,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="resident" render="Label" position="1575,964" size="330,42" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
+			<widget source="virtuell" render="Label" position="1235,964" size="338,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="resident" render="Label" position="1575,964" size="330,42" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
 			<eLabel name="red" position="20,1010" size="10,65" backgroundColor="red" zPosition="1" />
 			<eLabel name="green" position="320,1010" size="10,65" backgroundColor="green" zPosition="1" />
 			<eLabel name="yellow" position="620,1010" size="10,65" backgroundColor="yellow" zPosition="1" />
 			<eLabel name="blue" position="920,1010" size="10,65" backgroundColor="blue" zPosition="1" />
-			<widget source="key_red" render="Label" position="40,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff" />
-			<widget source="key_green" render="Label" position="340,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff" />
+			<widget source="key_red" render="Label" position="40,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
+			<widget source="key_green" render="Label" position="340,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
 			<widget source="key_yellow" render="Label" position="640,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
-			<widget source="key_blue" render="Label" position="940,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff" />
-			<widget source="key_OK" render="Label" position="1185,1020" size="60,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff">
+			<widget source="key_blue" render="Label" position="940,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
+			<widget source="key_OK" render="Label" position="1185,1020" size="60,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_entitlements" render="Label" position="1260,1020" size="250,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff">
+			<widget source="key_entitlements" render="Label" position="1260,1020" size="250,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_menu" render="Label" position="1530,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff" />
-			<widget source="key_exit" render="Label" position="1730,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff" />
+			<widget source="key_menu" render="Label" position="1530,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" />
+			<widget source="key_exit" render="Label" position="1730,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" />
 		</screen>
 		"""
 
@@ -377,7 +407,7 @@ class OSCamInfo(Screen, OSCamGlobals):
 			"green": (self.keyRestart, _("Restart %s") % self.camName),
 			"yellow": (self.keyInfo, _("Open Capability")),
 			"blue": (self.keyBlue, _("Open Log"))
-			}, prio=1, description=_("%sInfo Actions") % self.camName)
+			}, prio=1, description=_("OSCamInfo Actions"))
 		self.updateKeyLabels()
 		self.loop = eTimer()
 		self.loop.callback.append(self._triggerDataUpdate)
@@ -407,11 +437,12 @@ class OSCamInfo(Screen, OSCamGlobals):
 
 	def _checkConfPath(self):
 		"""Check confPath in background thread"""
-		confPathResult = self.confPath()[0]
-		self._onConfPathChecked(confPathResult)
+		callFromThread(self._onConfPathChecked, self.confPath()[0])
 
 	def _onConfPathChecked(self, confPathResult):
 		"""Handle confPath result"""
+		if getattr(self, "actionsClosed", True):
+			return
 		if confPathResult is None:
 			config.oscaminfo.userDataFromConf.value = False
 			config.oscaminfo.userDataFromConf.save()
@@ -431,17 +462,21 @@ class OSCamInfo(Screen, OSCamGlobals):
 
 	def _fetchOScamData(self):
 		"""Fetch data in background thread, then update UI"""
-		if self._fetchInProgress:
+		if getattr(self, "_fetchInProgress", True):  # The screen may be closed before the thread starts.
 			return
 		self._fetchInProgress = True
 		try:
 			self._updateIsLocal()
-			webifok, api, url, signstatus, result = self.openWebIF()
-			self.lastWebifOk = webifok
-			self._updateMainUI(webifok, api, url, signstatus, result)
-			self.updateKeyLabels()
+			callFromThread(self._mainDataReceived, *self.openWebIF())
 		finally:
 			self._fetchInProgress = False
+
+	def _mainDataReceived(self, webifok, api, url, signstatus, result):
+		if getattr(self, "actionsClosed", True):  # Screen.doClose clears instance attributes before a pending request may finish.
+			return
+		self.lastWebifOk = webifok
+		self._updateMainUI(webifok, api, url, signstatus, result)
+		self.updateKeyLabels()
 
 	def updateKeyLabels(self):
 		self["key_red"].setText(_("Shutdown %s") % self.camName if self.lastWebifOk else "")
@@ -488,18 +523,22 @@ class OSCamInfo(Screen, OSCamGlobals):
 				readeruser = unquote({"s": "root", "h": "root", "p": client.get("rname_enc", ""), "r": client.get("rname_enc", ""), "c": client.get("name_enc", "")}.get(currtype, na))
 				au = {"-1": "ON", "0": "OFF", "1": "ACTIVE"}.get(client.get("au", na), na)
 				ip = connection.get("ip", "")
+				if ip and config.misc.softcam_hideServerName.value:
+					ip = "\u2022" * len(ip)
 				port = connection.get("port", na)
 				protocol = "\n".join(client.get("protocol", "").split(" "))
 				srinfo = "%s:%s@%s" % (request.get("srvid", na), request.get("caid", na), request.get("provid", na))
 				chinfo = "%s\n%s" % (request.get("chname", na), request.get("chprovider", na))
 				answered = request.get("answered", "")
+				if answered and config.misc.softcam_hideServerName.value:
+					answered = "\u2022" * len(answered)
 				ecmtime = request.get("ecmtime", na)
 				lbvaluereader = "%s (%s ms)" % (answered, ecmtime) if answered and ecmtime else request.get("lbvalue", na)
 				login_iso = times.get("login")
 				login_dt = self.parseTimestamp(login_iso)
 				loginfmt = login_dt.strftime("%X").replace(" days", "d").replace(" day", "d") if login_dt else na
 				idle_iso = times.get("idle")
-				loginfmt += "\n%s" % self.strf_delta(timedelta(seconds=float(idle_iso)) if idle_iso else na)
+				loginfmt += "\n%s" % (self.strf_delta(timedelta(seconds=float(idle_iso))) if idle_iso else na)
 				status = connection.get("status", na)
 				totentitlements = connection.get("totentitlements", "0")
 				totentitlements = int(totentitlements) if totentitlements.isdigit() else 0
@@ -518,10 +557,10 @@ class OSCamInfo(Screen, OSCamGlobals):
 				rulist.append((currtype, readeruser, totentitlements or maxentitlements))
 				if currtype in ["p", "r"]:
 					status += "\n(%s entitlements)" % totentitlements if totentitlements else "\n(%s of %s cards)" % (locentitlements, maxentitlements)
-				bgcolor = self.bgColors[{"p": 0, "r": 0, "c": 1, "s": 2, "h": 2}.get(currtype, 5)]
+				bgcolor = self.bgColors[min({"p": 0, "r": 0, "c": 1}.get(currtype, 2), len(self.bgColors) - 1)]
 				outlist.append((bgcolor, currtype, readeruser, au, ip, port, protocol, srinfo, chinfo, lbvaluereader, loginfmt, status))
-			outlist.sort(key=lambda val: {"s": 0, "h": 1, "p": 2, "r": 3, "c": 4, "a": 5}[val[1]])  # sort according column 'client type' by customized sort order
-			rulist.sort(key=lambda val: {"s": 0, "h": 1, "p": 2, "r": 3, "c": 4, "a": 5}[val[0]])  # sort according column 'client type' by customized sort order
+			outlist.sort(key=lambda val: CLIENT_ORDER.get(val[1], 6))  # sort according column 'client type' by customized sort order
+			rulist.sort(key=lambda val: CLIENT_ORDER.get(val[0], 6))  # sort according column 'client type' by customized sort order
 			self.rulist = rulist
 			self["buildinfos"].setText("%s | %s | %s" % (version, srvidfile, url))
 			self["extrainfos"].setText("%s" % signed)
@@ -552,13 +591,14 @@ class OSCamInfo(Screen, OSCamGlobals):
 
 	def displayLog(self):
 		def fetchLog():
-			logok, result = self.updateLog()
-			self._updateLogUI(logok, result)
+			callFromThread(self._updateLogUI, *self.updateLog())
 		callInThread(fetchLog)
 
 	def _updateLogUI(self, logok, result):
+		if getattr(self, "actionsClosed", True):
+			return
 		if logok:
-			self["logtext"].setText(result)
+			self["logtext"].setText(self.colorizeLog(result.splitlines(), self["logtext"]))
 			self["logtext"].moveBottom()
 		else:
 			self["extrainfos"].setText(_("Unexpected error accessing WebIF: %s") % result)
@@ -670,8 +710,8 @@ class OSCamInfo(Screen, OSCamGlobals):
 class OSCamEntitlements(Screen, OSCamGlobals):
 	skin = """
 		<screen name="OSCamEntitlements" position="center,center" size="1920,1080" backgroundColor="#10101010" title="OSCam Entitlements" flags="wfNoBorder" resolution="1920,1080">
-			<widget name="logo" position="15,15" size="80,80" zPosition="5" alphatest="blend"/>
-			<widget source="Title" render="Label" position="15,15" size="1920,60" font="Regular;40" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#10101010" />
+			<widget name="logo" position="15,15" size="80,80" scale="1" alphatest="blend" />
+			<widget source="Title" render="Label" position="15,15" size="1905,60" font="Regular;40" halign="center" valign="center" foregroundColor="white" backgroundColor="#10101010" />
 			<widget source="global.CurrentTime" render="Label" position="1710,15" size="210,90" font="Regular;75" noWrap="1" halign="center" valign="bottom" foregroundColor="#00FFFFFF" backgroundColor="#1A0F0F0F" transparent="1">
 				<convert type="ClockToText">Default</convert>
 			</widget>
@@ -681,34 +721,34 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 			<widget source="global.CurrentTime" render="Label" position="1470,51" size="240,40" font="Regular;24" noWrap="1" halign="right" valign="bottom" foregroundColor="#00FFFFFF" backgroundColor="#1A0F0F0F" transparent="1">
 				<convert type="ClockToText">Format:%e. %B</convert>
 			</widget>
-			<widget source="dheader0" render="Label" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Type
-			<widget source="dheader1" render="Label" position="105,105" size="103,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # CAID
-			<widget source="dheader2" render="Label" position="210,105" size="118,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Provid
-			<widget source="dheader3" render="Label" position="330,105" size="268,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # ID
-			<widget source="dheader4" render="Label" position="600,105" size="148,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Class
-			<widget source="dheader5" render="Label" position="750,105" size="163,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Start Date
-			<widget source="dheader6" render="Label" position="915,105" size="163,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Expire Date
-			<widget source="dheader7" render="Label" position="1080,105" size="825,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Name
-			<widget source="cheader0" render="Label" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # CAID
-			<widget source="cheader1" render="Label" position="105,105" size="208,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # System
+			<widget source="dheader0" render="Label" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Type
+			<widget source="dheader1" render="Label" position="105,105" size="103,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # CAID
+			<widget source="dheader2" render="Label" position="210,105" size="118,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Provid
+			<widget source="dheader3" render="Label" position="330,105" size="268,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # ID
+			<widget source="dheader4" render="Label" position="600,105" size="148,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Class
+			<widget source="dheader5" render="Label" position="750,105" size="163,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Start Date
+			<widget source="dheader6" render="Label" position="915,105" size="163,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Expire Date
+			<widget source="dheader7" render="Label" position="1080,105" size="825,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Name
+			<widget source="cheader0" render="Label" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # CAID
+			<widget source="cheader1" render="Label" position="105,105" size="208,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # System
 			<widget source="cheader2" render="Label" />  # Reshare (not used here)
 			<widget source="cheader3" render="Label" />  # Hop (not used here)
 			<widget source="cheader4" render="Label" />  # ShareID (not used here)
 			<widget source="cheader5" render="Label" />  # RemoteID (not used here)
-			<widget source="cheader6" render="Label" position="315,105" size="118,58" font="Regular;27" halign="left" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # ProvIDs
-			<widget source="cheader7" render="Label" position="435,105" size="313,58" font="Regular;27" halign="left" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Providers
-			<widget source="cheader8" render="Label" position="750,105" size="268,58" font="Regular;27" halign="left" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Nodes
-			<widget source="cheader9" render="Label" position="1020,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Locals
-			<widget source="cheader10" render="Label" position="1110,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Count
-			<widget source="cheader11" render="Label" position="1200,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Hop1
-			<widget source="cheader12" render="Label" position="1275,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Hop2
-			<widget source="cheader13" render="Label" position="1350,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Hopx
-			<widget source="cheader14" render="Label" position="1425,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Curr
-			<widget source="cheader15" render="Label" position="1500,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Res0
-			<widget source="cheader16" render="Label" position="1575,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Res1
-			<widget source="cheader17" render="Label" position="1650,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Res2
-			<widget source="cheader18" render="Label" position="1725,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Resx
-			<widget source="cheader19" render="Label" position="1800,105" size="105,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />  # Reshare
+			<widget source="cheader6" render="Label" position="315,105" size="118,58" font="Regular;27" halign="left" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # ProvIDs
+			<widget source="cheader7" render="Label" position="435,105" size="313,58" font="Regular;27" halign="left" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Providers
+			<widget source="cheader8" render="Label" position="750,105" size="268,58" font="Regular;27" halign="left" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Nodes
+			<widget source="cheader9" render="Label" position="1020,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Locals
+			<widget source="cheader10" render="Label" position="1110,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Count
+			<widget source="cheader11" render="Label" position="1200,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Hop1
+			<widget source="cheader12" render="Label" position="1275,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Hop2
+			<widget source="cheader13" render="Label" position="1350,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Hopx
+			<widget source="cheader14" render="Label" position="1425,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Curr
+			<widget source="cheader15" render="Label" position="1500,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Res0
+			<widget source="cheader16" render="Label" position="1575,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Res1
+			<widget source="cheader17" render="Label" position="1650,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Res2
+			<widget source="cheader18" render="Label" position="1725,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Resx
+			<widget source="cheader19" render="Label" position="1800,105" size="105,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />  # Reshare
 			<parameters>
 				<parameter name="OSCamInfoBGcolors" value="0x10fef2e6, 0x10f0f4e5" />
 			</parameters>
@@ -751,16 +791,16 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 			<widget source="key_blue" render="Label" foregroundColor="blue" backgroundColor="blue" position="1150,1010" size="10,65" objectTypes="key_blue,StaticText">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_blue" render="Label" position="1170,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff" objectTypes="key_blue,StaticText">
+			<widget source="key_blue" render="Label" position="1170,1020" size="380,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" objectTypes="key_blue,StaticText">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_OK" render="Label" position="1395,1020" size="60,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff">
+			<widget source="key_OK" render="Label" position="1395,1020" size="60,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_detailed" render="Label" position="1470,1020" size="250,42" font="Regular;30" halign="left" valign="center" foregroundColor="#00ffffff">
+			<widget source="key_detailed" render="Label" position="1470,1020" size="250,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey">
 				<convert type="ConditionalShowHide" />
 			</widget>
-			<widget source="key_exit" render="Label" position="1730,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff" />
+			<widget source="key_exit" render="Label" position="1730,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" />
 		</screen>"""
 
 	def __init__(self, session, readeruser):
@@ -789,7 +829,7 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 			"ok": (self.keyOk, _("Show all details")),
 			"cancel": (self.exit, _("Close the screen")),
 			"blue": (self.keyBlue, _("Show all"))
-			}, prio=1, description=_("%sInfo Actions") % camname)
+			}, prio=1, description=_("OSCamInfo Actions"))
 		self.onLayoutFinish.append(self.onLayoutFinished)
 		self.bgColors = parameters.get("OSCamInfoBGcolors", (0x10fcfce1, 0x10f1f6e6, 0x10e2e0ef))
 		self.loop = eTimer()
@@ -822,12 +862,12 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 		entitleslist = self.getJSONentitlements()
 		if not entitleslist:
 			entitleslist = self.getJSONstats()
-		self._updateEntitlementsUI(entitleslist)
+		callFromThread(self._updateEntitlementsUI, entitleslist)
 
 	def _updateEntitlementsUI(self, entitleslist):
 		"""Update entitlements UI"""
-		webifok, api, url, signstatus, result = self.openWebIF()
-		camname = {"oscamapi": ("OSCam"), "ncamapi": ("NCam")}.get(api)
+		if not hasattr(self, "loop"):  # Screen.doClose clears instance attributes before a pending request may finish.
+			return
 		if entitleslist:
 			if entitleslist[0][1] == "key":
 				self["entitleslist"].style = "default"
@@ -987,33 +1027,33 @@ class OSCamEntitlements(Screen, OSCamGlobals):
 class OSCamEntitleDetails(Screen, OSCamGlobals):
 	skin = """
 		<screen name="OSCamEntitleDetails" position="center,center" size="765,1080" backgroundColor="#10101010" title="OSCam EntitleDetails" flags="wfNoBorder" resolution="1920,1080">
-			<widget name="logo" position="15,15" size="80,80" zPosition="5" alphatest="blend"/>
-			<widget source="Title" render="Label" position="105,15" size="660,60" font="Regular;40" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#10101010" />
-			<eLabel text="CAID" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<eLabel text="System" position="105,105" size="178,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<eLabel text="Reshare" position="285,105" size="118,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<eLabel text="Hop" position="405,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<eLabel text="ShareID" position="480,105" size="133,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<eLabel text="RemoteID" position="615,105" size="135,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="label0" render="Label" position="15,165" size="88,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # CAID
-			<widget source="label1" render="Label" position="105,165" size="178,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # System
-			<widget source="label2" render="Label" position="285,165" size="118,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # Reshare
-			<widget source="label3" render="Label" position="405,165" size="73,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # Hop
-			<widget source="label4" render="Label" position="480,165" size="133,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # ShareID
-			<widget source="label5" render="Label" position="615,165" size="135,55" font="Regular;27" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#10fef2e6" />  # RemoteID
-			<eLabel text="ProvIDs" position="15,225" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="ProvIDlist" render="Listbox" position="15,285" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="#00000000" backgroundColor="#10fef2e6" foregroundColorSelected="#00000000" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
+			<widget name="logo" position="15,15" size="80,80" scale="1" alphatest="blend" />
+			<widget source="Title" render="Label" position="105,15" size="660,60" font="Regular;40" halign="center" valign="center" foregroundColor="white" backgroundColor="#10101010" />
+			<eLabel text="CAID" position="15,105" size="88,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<eLabel text="System" position="105,105" size="178,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<eLabel text="Reshare" position="285,105" size="118,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<eLabel text="Hop" position="405,105" size="73,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<eLabel text="ShareID" position="480,105" size="133,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<eLabel text="RemoteID" position="615,105" size="135,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="label0" render="Label" position="15,165" size="88,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # CAID
+			<widget source="label1" render="Label" position="105,165" size="178,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # System
+			<widget source="label2" render="Label" position="285,165" size="118,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # Reshare
+			<widget source="label3" render="Label" position="405,165" size="73,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # Hop
+			<widget source="label4" render="Label" position="480,165" size="133,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # ShareID
+			<widget source="label5" render="Label" position="615,165" size="135,55" font="Regular;27" halign="center" valign="center" foregroundColor="black" backgroundColor="#10fef2e6" />  # RemoteID
+			<eLabel text="ProvIDs" position="15,225" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="ProvIDlist" render="Listbox" position="15,285" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="black" backgroundColor="#10fef2e6" foregroundColorSelected="black" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
 				<convert type="StringList" />
 			</widget>
-			<eLabel text="Providers" position="15,485" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="Providerlist" render="Listbox" position="15,545" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="#00000000" backgroundColor="#10fef2e6" foregroundColorSelected="#00000000" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
+			<eLabel text="Providers" position="15,485" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="Providerlist" render="Listbox" position="15,545" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="black" backgroundColor="#10fef2e6" foregroundColorSelected="black" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
 				<convert type="StringList" />
 			</widget>
-			<eLabel text="Nodes" position="15,745" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#105a5a5a" />
-			<widget source="Nodelist" render="Listbox" position="15,805" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="#00000000" backgroundColor="#10fef2e6" foregroundColorSelected="#00000000" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
+			<eLabel text="Nodes" position="15,745" size="735,58" font="Regular;27" halign="center" valign="center" foregroundColor="white" backgroundColor="#105a5a5a" />
+			<widget source="Nodelist" render="Listbox" position="15,805" size="735,195" font="Regular;27" itemHeight="40" foregroundColor="black" backgroundColor="#10fef2e6" foregroundColorSelected="black" backgroundColorSelected="#10fef2e6" halign="center" valign="center" scrollbarMode="showOnDemand" >
 				<convert type="StringList" />
 			</widget>
-			<widget source="key_exit" render="Label" position="570,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="#00000000" backgroundColor="#00ffffff" />
+			<widget source="key_exit" render="Label" position="570,1020" size="150,42" font="Regular;30" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" />
 		</screen>
 		"""
 
@@ -1107,13 +1147,22 @@ class OSCamInfoCapability(Screen, OSCamGlobals):
 
 
 class OSCamInfoLog(Screen, OSCamGlobals):
+	MAX_LINES = 300  # More than the default history of OSCam (loghistorylines = 256).
+	DEFAULT_INTERVAL = 5  # Seconds, used when the automatic update is disabled in the settings and the user starts it here.
+
 	skin = """
-		<screen name="OSCamInfoLog" position="center,center" size="1920,1080" backgroundColor="#10101010" title="OSCam/NcamInfo Log" flags="wfNoBorder" resolution="1920,1080">
-			<widget source="Title" render="Label" position="15,15" size="1905,60" font="Regular;40" halign="center" valign="center" foregroundColor="#00ffffff" backgroundColor="#10101010" />
+		<screen name="OSCamInfoLog" position="center,center" size="1920,1080" backgroundColor="#10101010" title="OSCamInfo Log" flags="wfNoBorder" resolution="1920,1080">
+			<widget source="Title" render="Label" position="15,15" size="1605,60" font="Regular;40" halign="left" valign="center" foregroundColor="white" backgroundColor="#10101010" />
 			<widget source="global.CurrentTime" render="Label" position="1635,15" size="260,60" font="Regular;40" halign="right" valign="center" foregroundColor="#0092CBDF" backgroundColor="#10101010">
 				<convert type="ClockToText">Format:%H:%M:%S</convert>
 			</widget>
-			<widget name="logtext" position="15,70" size="1890,995" font="Regular;24" halign="left" valign="top" padding="10,0,10,0" foregroundColor="#00000000" backgroundColor="#ECEAF6" noWrap="0" scrollbarMode="showOnDemand" scrollbarForegroundColor="#00000000" />
+			<widget name="logtext" position="15,85" size="1890,910" font="Regular;24" halign="left" valign="top" padding="10,0,10,0" foregroundColor="black" backgroundColor="#ECEAF6" noWrap="0" scrollbarMode="showOnDemand" scrollbarForegroundColor="black" />
+			<eLabel name="red" position="20,1010" size="10,65" backgroundColor="red" zPosition="1" />
+			<eLabel name="green" position="320,1010" size="10,65" backgroundColor="green" zPosition="1" />
+			<eLabel name="yellow" position="620,1010" size="10,65" backgroundColor="yellow" zPosition="1" />
+			<widget source="key_red" render="Label" position="40,1020" size="270,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
+			<widget source="key_green" render="Label" position="340,1020" size="270,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
+			<widget source="key_yellow" render="Label" position="640,1020" size="270,42" font="Regular;30" halign="left" valign="center" foregroundColor="grey" />
 		</screen>
 		"""
 
@@ -1123,48 +1172,145 @@ class OSCamInfoLog(Screen, OSCamGlobals):
 		camname = {"oscamapi": ("OSCam"), "ncamapi": ("NCam")}.get(api)
 		self.skinName = "OSCamInfoLog"
 		self.setTitle(_("%sInfo: Log") % camname)
+		self.logClosed = False
+		self.fetchInProgress = False
+		self.isOnline = True
+		self.lastLog = []  # Last answer of the WebIF, used to find the new lines.
+		self.logLines = []
+		self.filterText = ""
+		self.isLive = bool(config.oscaminfo.autoUpdateLog.value)
 		self["logtext"] = ScrollLabel(_("<no log found>"))
-		self["actions"] = HelpableActionMap(self, ["NavigationActions", "OkCancelActions"], {
+		self["key_red"] = StaticText(_("Clear"))
+		self["key_green"] = StaticText()
+		self["key_yellow"] = StaticText(_("Filter"))
+		self["actions"] = HelpableActionMap(self, ["NavigationActions", "OkCancelActions", "ColorActions"], {
 			"ok": (self.exit, _("Close the screen")),
 			"cancel": (self.exit, _("Close the screen")),
-			"pageUp": (self.keyPageUp, _("Move up a page")),
-			"up": (self.keyPageUp, _("Move up a page")),
-			"down": (self.keyPageDown, _("Move down a page")),
-			"pageDown": (self.keyPageDown, _("Move down a page"))
-			}, prio=1, description=_("%sInfo Log Actions") % camname)
+			"red": (self.keyClear, _("Clear the lines shown on the screen")),
+			"green": (self.keyLive, _("Pause or continue the automatic update")),
+			"yellow": (self.keyFilter, _("Show only the lines with a given text")),
+			"top": (self["logtext"].goTop, _("Move to the first line / screen")),
+			"pageUp": (self["logtext"].goPageUp, _("Move up a page")),
+			"left": (self["logtext"].goPageUp, _("Move up a page")),
+			"up": (self["logtext"].goLineUp, _("Move up a line")),
+			"down": (self["logtext"].goLineDown, _("Move down a line")),
+			"right": (self["logtext"].goPageDown, _("Move down a page")),
+			"pageDown": (self["logtext"].goPageDown, _("Move down a page")),
+			"bottom": (self["logtext"].goBottom, _("Move to the last line / screen"))
+			}, prio=1, description=_("OSCamInfo Log Actions"))
 		self.loop = eTimer()
 		self.loop.callback.append(self._triggerLogUpdate)
+		self.onClose.append(self.closeLog)
 		self.onLayoutFinish.append(self.onLayoutFinished)
+		self.updateState()
 
 	def onLayoutFinished(self):
-		if config.oscaminfo.autoUpdateLog.value:
-			self.loop.start(config.oscaminfo.autoUpdateLog.value * 1000, False)
+		self.updateLoop()
 		self._triggerLogUpdate()
+
+	def updateLoop(self):
+		self.loop.stop()
+		if self.isLive:
+			self.loop.start((config.oscaminfo.autoUpdateLog.value or self.DEFAULT_INTERVAL) * 1000, False)
+
+	def updateState(self):  # The state is shown in the title, so every skin has it.
+		state = []
+		if not self.isOnline:
+			state.append(_("Offline"))
+		elif not self.isLive:
+			state.append(_("Paused"))
+		if self.filterText:
+			state.append(f"{_('Filter')}: {self.filterText}")
+		title = _("OSCamInfo: Log")
+		self.setTitle(f"{title} ({', '.join(state)})" if state else title)
+		self["key_green"].setText(_("Pause") if self.isLive else _("Continue"))
 
 	def _triggerLogUpdate(self):
 		"""Trigger log fetch in background thread"""
 		def fetchLog():
-			logok, result = self.updateLog()
-			self._updateLogUI(logok, result)
-		callInThread(fetchLog)
+			logok, result = False, ""
+			try:
+				logok, result = self.updateLog()
+			finally:
+				callFromThread(self._updateLogUI, logok, result)
+
+		if not self.fetchInProgress:
+			self.fetchInProgress = True
+			callInThread(fetchLog)
 
 	def _updateLogUI(self, logok, result):
 		"""Update log UI"""
+		if getattr(self, "logClosed", True):  # Screen.doClose clears instance attributes before a pending request may finish.
+			return
+		self.fetchInProgress = False
+		if logok != self.isOnline:
+			self.isOnline = logok
+			self.updateState()
 		if logok:
-			self["logtext"].setText(result)
-			self["logtext"].moveBottom()
+			lines = [line.strip() for line in result.splitlines() if line.strip() and line != "<no log found>"]
+			newLines = self.getNewLines(self.lastLog, lines)
+			self.lastLog = lines
+			if newLines:
+				logLines = self.logLines + newLines
+				self.logLines = logLines[-self.MAX_LINES:]
+				self.showLog(removedLines=logLines[:-self.MAX_LINES])
+		elif not self.logLines:
+			self["logtext"].setText(_("Unexpected error accessing WebIF: %s") % result)
+
+	def getNewLines(self, oldLines, lines):  # The last lines of the previous answer are the first ones of this answer.
+		for size in range(min(len(oldLines), len(lines)), 0, -1):
+			if oldLines[-size:] == lines[:size]:
+				return lines[size:]
+		return lines
+
+	def filterLines(self, lines):
+		filterText = self.filterText.lower()
+		return [line for line in lines if filterText in line.lower()]
+
+	def getLinesHeight(self, lines, logText):  # Long lines are wrapped, so measure them like ScrollLabel does.
+		if not lines:
+			return 0
+		width = logText.leftText.size().width()
+		return eLabel.calculateTextSize(logText.getFont(), self.colorizeLog(lines, logText), eSize(width, 10000), not logText.lineWrap).height()
+
+	def showLog(self, moveBottom=False, removedLines=None):
+		logText = self["logtext"]
+		if moveBottom or logText.isAtLastPage():
+			position = None
+		else:  # Do not move the text while the user is reading older lines, also when lines are removed at the top.
+			position = logText.currentPosition - self.getLinesHeight(self.filterLines(removedLines or []), logText)
+		lines = self.filterLines(self.logLines)
+		logText.setText(self.colorizeLog(lines, logText) if lines else _("<no log found>"))
+		if position is None:
+			logText.goBottom()
 		else:
-			self.loop.stop()
-			self["logtext"].setText(_("Unexpected error accessing WebIF: %s" % result))
+			logText.setPos(position)
 
-	def keyPageDown(self):
-		self["logtext"].pageDown()
+	def keyClear(self):
+		self.logLines = []
+		self.showLog()
 
-	def keyPageUp(self):
-		self["logtext"].pageUp()
+	def keyLive(self):
+		self.isLive = not self.isLive
+		self.updateState()
+		self.updateLoop()
+		if self.isLive:
+			self._triggerLogUpdate()
+
+	def keyFilter(self):
+		def filterCallback(text):
+			if text is not None:
+				self.filterText = text.strip()
+				self.updateState()
+				self.showLog(moveBottom=True)
+
+		self.session.openWithCallback(filterCallback, VirtualKeyBoard, title=_("Show only the lines with this text (empty for all):"), text=self.filterText)
+
+	def closeLog(self):
+		self.logClosed = True
+		self.loop.stop()
 
 	def exit(self):
-		self.loop.stop()
 		self.close()
 
 
